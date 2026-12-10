@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>be;school | مدرسة البرمجة - الدرس 5-3: البيانات المفتوحة وواجهات برمجة التطبيقات</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        beschool: {
+                            orange: '#FF5500',
+                            orangeDark: '#E04A00',
+                            orangeLight: '#FFF4ED',
+                            navy: '#0B1B48',
+                            navyLight: '#14285D',
+                            navyDark: '#07112E',
+                            slate: '#334155',
+                            muted: '#64748B',
+                            border: '#E2E8F0',
+                            bg: '#F8FAFC',
+                            card: '#FFFFFF'
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'Segoe UI', 'Tahoma', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #F8FAFC;
+            color: #0B1B48;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .flashcard-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF5500;
+        }
+
+        .main-top-tab {
+            position: relative;
+            transition: all 0.25s ease;
+        }
+        .main-top-tab.active {
+            color: #FF5500;
+            background-color: #FFFFFF;
+            border-bottom: 3.5px solid #FF5500;
+            font-weight: 800;
+        }
+        .main-top-tab:not(.active) {
+            color: #64748B;
+            background-color: transparent;
+            border-bottom: 3.5px solid transparent;
+        }
+        .main-top-tab:not(.active):hover {
+            color: #0B1B48;
+            background-color: #F1F5F9;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .lab-pill { padding: .45rem .8rem; border-radius: .75rem; border-width: 2px; font-weight: 900; font-size: 12px; transition: all .2s; }
+        .dot { width: 14px; height: 14px; border-radius: 9999px; display: inline-block; transition: all .35s ease; }
+        .dot.pick { box-shadow: 0 0 0 2.5px #0B1B48, 0 0 0 4.5px #FF5500; transform: scale(1.25); }
+        .dot.dim { opacity: .28; }
+        .bar-fill { transition: width .6s cubic-bezier(.4,0,.2,1); }
+        .tf-btn, .ex-btn { transition: all .2s; }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-900 antialiased selection:bg-orange-500 selection:text-white font-sans">
+
+    <!-- 1. الشاشة الافتتاحية الأولى (#screen-landing) -->
+    <div id="screen-landing" class="min-h-screen flex flex-col bg-[#0d1527] fade-in">
+        <div class="w-full bg-[#0d1527] text-white px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+            <button onclick="window.close()" class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="إغلاق">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-slate-200 tracking-wide">مراجعة الدرس 5-3 - Be School</span>
+            <button class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="خيارات">
+                <i class="fa-solid fa-ellipsis text-sm"></i>
+            </button>
+        </div>
+
+        <div class="bg-gradient-to-b from-white via-orange-50/20 to-white pt-10 pb-12 px-4 sm:px-6 text-center border-b border-slate-200/60">
+            <div class="max-w-md mx-auto space-y-4">
+                <div class="inline-flex flex-col items-center select-none">
+                    <div dir="ltr" class="flex items-baseline font-black text-4xl sm:text-5xl tracking-tight leading-none">
+                        <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                    </div>
+                    <span class="text-sm font-black text-beschool-navy tracking-wider mt-1.5">مدرسة البرمجة</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0B1B48] leading-tight pt-2">منصة Be School للمراجعة التفاعلية</h1>
+                <p class="text-xs text-slate-500 font-bold max-w-xs mx-auto">البرمجة والذكاء الاصطناعي • الصف الثاني الثانوي 2026/2027 • الترم الثاني</p>
+            </div>
+        </div>
+
+        <div class="flex-grow flex flex-col justify-center max-w-md w-full mx-auto px-4 py-8 space-y-5">
+            <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-100 text-center space-y-4">
+                <div class="inline-flex items-center gap-1.5 bg-orange-100 text-beschool-orange px-3 py-1 rounded-full text-xs font-black">
+                    <i class="fa-solid fa-bullhorn"></i>
+                    <span>الفصل الخامس: جمع البيانات وتنقيتها • الدرس 5-3</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-beschool-navy leading-snug">البيانات المفتوحة وواجهات برمجة التطبيقات</h2>
+                <p class="text-xs text-slate-500 leading-relaxed font-medium">
+                    مفهوم البيانات المفتوحة ومصادرها الموثوقة (World Bank Open Data وUN Data وKaggle)، والحصول على البيانات عبر واجهة برمجة التطبيقات (API) وصيغة JSON، وشروط الاستخدام والإشارة إلى المصدر.
+                </p>
+                <div class="pt-2">
+                    <button onclick="goToNameEntryScreen()" class="w-full py-3.5 px-6 rounded-2xl bg-beschool-orange hover:bg-beschool-orangeDark text-white font-black text-base shadow-lg shadow-orange-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                        <span>ابدأ المراجعة</span>
+                        <span class="text-lg">🎯</span>
+                    </button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-md text-center">
+                <p class="text-[11px] sm:text-xs text-slate-600 font-bold leading-relaxed">مرحباً بك في الدرس الثالث من الفصل الخامس لمادة البرمجة والذكاء الاصطناعي (الترم الثاني).</p>
+            </div>
+        </div>
+        <div class="py-4 text-center text-[11px] text-slate-400">be;school © مدرسة البرمجة 2026/2027</div>
+    </div>
+
+    <!-- 2. شاشة تسجيل اسم الطالب (#screen-name-entry) -->
+    <div id="screen-name-entry" class="hidden min-h-screen flex flex-col bg-[#0d1527] fade-in">
+        <div class="w-full bg-[#0d1527] text-white px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+            <button onclick="goToLandingScreen()" class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="رجوع">
+                <i class="fa-solid fa-arrow-right text-sm"></i>
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-slate-200">تسجيل اسم الطالب</span>
+            <div class="w-9"></div>
+        </div>
+        <div class="flex-grow flex items-center justify-center p-4">
+            <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 rounded-2xl bg-orange-100 text-beschool-orange mx-auto flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black text-beschool-navy">سجل اسمك للمتابعة</h3>
+                    <p class="text-xs text-slate-500 font-medium">أدخل اسمك لعرض نتيجتك وتقييمك في اختبار البيانات المفتوحة وواجهات برمجة التطبيقات (50 سؤالاً)</p>
+                </div>
+                <div class="space-y-2 text-right">
+                    <label for="studentNameInput" class="block text-xs font-black text-beschool-navy">اسم الطالب / الطالبة:</label>
+                    <div class="relative">
+                        <input type="text" id="studentNameInput" dir="rtl" placeholder="اكتب اسمك هنا..." maxlength="40"
+                            onkeypress="if(event.key === 'Enter') startPlatformWithStudentName()"
+                            class="w-full py-3.5 pr-11 pl-4 rounded-xl border-2 border-slate-200 focus:border-beschool-orange focus:outline-none text-sm font-bold text-beschool-navy placeholder:text-slate-400 transition" />
+                        <i class="fa-regular fa-id-card absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                    <div id="nameErrorAlert" class="hidden text-[11px] font-bold text-rose-600 flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>يرجى إدخال اسمك للمتابعة!</span>
+                    </div>
+                </div>
+                <button onclick="startPlatformWithStudentName()" class="w-full py-3.5 px-6 rounded-2xl bg-beschool-orange hover:bg-beschool-orangeDark text-white font-black text-sm sm:text-base shadow-lg shadow-orange-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <span>دخول المنصة والمراجعة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. المنصة التعليمية الرئيسية (#screen-main-platform) -->
+    <div id="screen-main-platform" class="hidden min-h-screen flex flex-col bg-[#F8FAFC] fade-in">
+        <header class="sticky top-0 z-50 bg-white border-b border-beschool-border shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="h-20 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="flex flex-col select-none cursor-pointer group items-center sm:items-start" onclick="switchNavTab('study')">
+                            <div dir="ltr" class="flex items-baseline font-black text-3xl sm:text-4xl tracking-tight leading-none">
+                                <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                            </div>
+                            <span class="text-xs sm:text-sm font-black text-beschool-navy tracking-wider mt-1 text-center w-full group-hover:text-beschool-orange transition-colors">مدرسة البرمجة</span>
+                        </div>
+                        <div class="hidden md:block h-10 w-px bg-beschool-border mr-2"></div>
+                        <div class="hidden md:flex flex-col">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-50 text-beschool-orange border border-orange-200/80 w-fit">
+                                <i class="fa-solid fa-graduation-cap text-[10px]"></i>
+                                منهج الحاسب والذكاء الاصطناعي 2026/2027
+                            </span>
+                            <span class="text-xs font-bold text-beschool-slate mt-1">الصف الثاني الثانوي • الفصل الخامس: جمع البيانات وتنقيتها</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="flex items-center gap-2 bg-orange-50/80 border border-orange-200 px-3 py-1.5 rounded-xl">
+                            <i class="fa-solid fa-user-check text-beschool-orange text-xs"></i>
+                            <span id="headerStudentName" class="text-xs font-black text-beschool-navy max-w-[110px] sm:max-w-xs truncate">طالب Be School</span>
+                        </div>
+                        <button onclick="exitToLanding()" title="خروج" class="p-2.5 rounded-xl border border-beschool-border hover:bg-rose-50 hover:text-rose-600 text-beschool-slate text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                            <span class="hidden sm:inline">خروج</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 border-t border-beschool-border">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <nav class="flex items-center justify-center sm:justify-start gap-1 sm:gap-3 text-xs sm:text-base font-bold overflow-x-auto py-1">
+                        <button id="tabNav-study" onclick="switchNavTab('study')" class="main-top-tab active flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-book-open text-sm sm:text-base"></i><span>1. الشرح التفاعلي</span>
+                        </button>
+                        <button id="tabNav-revision" onclick="switchNavTab('revision')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-layer-group text-sm sm:text-base"></i><span>2. المراجعة السريعة</span>
+                        </button>
+                        <button id="tabNav-book-solutions" onclick="switchNavTab('book-solutions')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-book-bookmark text-sm sm:text-base text-beschool-orange"></i><span>3. حل تمارين الكتاب</span>
+                        </button>
+                        <button id="tabNav-questions" onclick="switchNavTab('questions')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-circle-question text-sm sm:text-base"></i><span>4. الاختبار (50 سؤالاً)</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- Banner Header -->
+            <div class="bg-white rounded-2xl p-5 sm:p-7 border border-beschool-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 text-xs font-bold text-beschool-muted">
+                        <span>الفصل الخامس: جمع البيانات وتنقيتها</span>
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                        <span class="text-beschool-orange font-black">الدرس 5-3</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-beschool-navy">البيانات المفتوحة وواجهات برمجة التطبيقات</h1>
+                    <p class="text-xs sm:text-sm text-beschool-muted">من أين تأتي البيانات المفتوحة الموثوقة، وكيف تجلبها البرامج، وما القواعد التي تحكم استخدامها؟</p>
+                </div>
+                <button onclick="switchNavTab('questions')" class="px-5 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-xs transition shrink-0">
+                    <i class="fa-solid fa-pen-to-square"></i><span>دخول الاختبار (50 سؤالاً)</span>
+                </button>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 1. تبويب الشرح (STUDY TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-study" class="space-y-6">
+                <!-- فكرة مدخل الدرس -->
+                <div class="bg-gradient-to-r from-beschool-navy via-beschool-navyLight to-[#1e3a8a] text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+                    <div class="relative z-10 space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-beschool-orange text-white shadow-xs">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <span>الفكرة الأساسية للدرس: البيانات المفتوحة مفيدة، لكن لها قواعد!</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl lg:text-3xl font-black leading-snug">
+                            توجد مصادر كثيرة تقدم بيانات مفيدة، لكن <span class="text-orange-300">«مجانية»</span> لا تعني دائماً <span class="text-orange-300">«مفتوحة»</span>!
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-3xl">
+                            البيانات المفتوحة تحتاج إلى <strong class="text-white">ترخيص أو شروط واضحة</strong> تسمح بالوصول إليها وإعادة استخدامها وإعادة توزيعها. ويمكن الوصول إليها <strong class="text-white">بالتنزيل</strong> أو <strong class="text-white">عبر واجهة برمجة التطبيقات (API)</strong> أو بطريقة أخرى. لذلك يجب أن <strong class="text-white">تقيّم المصدر</strong> وطريقة جمع البيانات وحداثتها ومناسبتها لسؤالك، ثم <strong class="text-white">تلتزم بالترخيص وتشير إلى المصدر</strong>.
+                        </p>
+                        <div class="p-3 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm font-bold">
+                            <i class="fa-solid fa-circle-question text-beschool-orange ml-1"></i>
+                            السؤال الرئيسي: من أين تأتي البيانات المفتوحة الموثوقة، وكيف تجلبها البرامج، وما القواعد التي تحكم استخدامها؟
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أهداف التعلم -->
+                <div class="bg-white rounded-2xl p-5 border border-beschool-border shadow-xs space-y-3">
+                    <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flag-checkered ml-1 text-beschool-orange"></i> أهداف التعلم: في نهاية هذا الدرس ستكون قادراً على أن...</strong>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 font-bold">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2"><i class="fa-solid fa-check text-emerald-600 mt-1"></i><span>تشرح مفهوم البيانات المفتوحة، وتحدد أهم المصادر الموثوقة لها.</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2"><i class="fa-solid fa-check text-emerald-600 mt-1"></i><span>تصف كيفية الحصول على البيانات عبر واجهة برمجة التطبيقات (API)، وتشرح أهمية شروط الاستخدام والإشارة إلى المصدر.</span></div>
+                    </div>
+                </div>
+
+                <!-- خريطة الدرس -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs">
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-orange-100 text-beschool-orange flex items-center justify-center text-lg"><i class="fa-solid fa-lock-open"></i></div>
+                        <strong class="block text-beschool-navy font-black">البيانات المفتوحة</strong>
+                        <span class="text-beschool-muted font-bold">وصول • إعادة استخدام • توزيع</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg"><i class="fa-solid fa-list-check"></i></div>
+                        <strong class="block text-beschool-navy font-black">أربعة أمور للفحص</strong>
+                        <span class="text-beschool-muted font-bold">المصدر • الوصول • الترخيص • المناسبة</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-building-columns"></i></div>
+                        <strong class="block text-beschool-navy font-black">المزوّدون</strong>
+                        <span class="text-beschool-muted font-bold">World Bank • UN Data • Kaggle</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg"><i class="fa-solid fa-plug"></i></div>
+                        <strong class="block text-beschool-navy font-black">واجهة API</strong>
+                        <span class="text-beschool-muted font-bold">طلب ← استجابة ← استخدام</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg"><i class="fa-solid fa-code"></i></div>
+                        <strong class="block text-beschool-navy font-black">JSON</strong>
+                        <span class="text-beschool-muted font-bold">كائنات • مصفوفات • قيم</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg"><i class="fa-solid fa-quote-right"></i></div>
+                        <strong class="block text-beschool-navy font-black">الإشارة إلى المصدر</strong>
+                        <span class="text-beschool-muted font-bold">الجهة • الاسم • التاريخ • الرابط</span>
+                    </div>
+                </div>
+
+                <!-- المحور الأول: استخدام البيانات المفتوحة -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الأول</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">استخدام البيانات المفتوحة</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">ملحوظة مهمة • البند 1</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-orange-50/60 border-2 border-orange-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-navy">البيانات المفتوحة:</strong> بيانات <strong>متاحة للعموم</strong> ليستخدمها أي شخص، ولها <strong>ترخيص أو شروط واضحة</strong> تسمح <strong>بالوصول</strong> إليها و<strong>إعادة استخدامها</strong> و<strong>إعادة توزيعها</strong>. أما الإتاحة العامة أو المجانية <strong>وحدها</strong> فلا تجعل البيانات مفتوحة.
+                    </div>
+
+                    <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-list-check ml-1 text-beschool-orange"></i> عند استخدام بيانات مفتوحة تحقق من أربعة أمور:</strong>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-blue-50/60 border-2 border-blue-200 space-y-1.5">
+                            <span class="inline-flex w-7 h-7 rounded-full bg-blue-700 text-white items-center justify-center font-black">1</span>
+                            <strong class="block text-blue-900 font-black">المصدر وجودته</strong>
+                            <p class="text-slate-700 leading-relaxed">من الجهة الناشرة؟ وكيف جُمعت البيانات؟ ومتى حُدّثت آخر مرة؟</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-purple-50/60 border-2 border-purple-200 space-y-1.5">
+                            <span class="inline-flex w-7 h-7 rounded-full bg-purple-700 text-white items-center justify-center font-black">2</span>
+                            <strong class="block text-purple-900 font-black">طريقة الوصول</strong>
+                            <p class="text-slate-700 leading-relaxed">هل أنزّل الملف مباشرة، أم أستخدم API، أم أداة أخرى يوفرها المصدر؟</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 space-y-1.5">
+                            <span class="inline-flex w-7 h-7 rounded-full bg-amber-600 text-white items-center justify-center font-black">3</span>
+                            <strong class="block text-amber-900 font-black">الترخيص أو شروط الاستخدام</strong>
+                            <p class="text-slate-700 leading-relaxed">ما المسموح به؟ وهل يجب ذكر المصدر بطريقة معينة؟</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50/60 border-2 border-emerald-200 space-y-1.5">
+                            <span class="inline-flex w-7 h-7 rounded-full bg-emerald-700 text-white items-center justify-center font-black">4</span>
+                            <strong class="block text-emerald-900 font-black">المناسبة لسؤال التحليل</strong>
+                            <p class="text-slate-700 leading-relaxed">هل تحتوي البيانات فعلاً على ما يحتاجه سؤالي (الحقول والسنوات والتعريفات)؟</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                            <strong class="text-blue-900 font-black block mb-1"><i class="fa-solid fa-circle-info ml-1"></i> من ينشر البيانات المفتوحة؟</strong>
+                            قد تنشرها <strong>الجهات الحكومية والمنظمات والباحثون والشركات</strong>، لكن <strong>الترخيص والجودة والتعريفات تختلف</strong> من مجموعة إلى أخرى. لذلك اختر مصدراً يناسب السؤال، وافحص <strong>الجهة الناشرة وتاريخ التحديث وطريقة الجمع والترخيص</strong>.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50/60 border-2 border-rose-200 text-slate-700 leading-relaxed">
+                            <strong class="text-rose-800 font-black block mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> انتبه</strong>
+                            هذه الخطوات تساعد على <strong>الاستخدام المسؤول</strong>، لكن <strong>جودة النتيجة تعتمد أيضاً على جودة البيانات والمنهج</strong>. فالمصدر المشهور لا يضمن وحده أن البيانات تناسب سؤالك.
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        المكتبة العامة تسمح لك بقراءة الكتب مجاناً، لكن لها <strong>قواعد</strong>: لا تنسخ الكتاب كله وتبيعه، واذكر اسم المؤلف إذا نقلت منه. وكذلك البيانات المفتوحة: <strong>متاحة لك</strong>، لكن <strong>بشروط</strong> يجب أن تقرأها وتلتزم بها.
+                    </div>
+
+                    <!-- مختبر: هل هي بيانات مفتوحة؟ -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر «افحص قبل أن تستخدم»: اقرأ الموقف واختر القرار الأنسب</strong>
+                        <div class="flex items-center justify-between text-[11px] font-black text-beschool-muted"><span id="chkCounter"></span><span id="chkScore"></span></div>
+                        <div id="chkCase" class="p-3.5 rounded-xl bg-white border-2 border-slate-200 text-xs sm:text-sm font-bold text-beschool-navy leading-relaxed"></div>
+                        <div id="chkOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                        <div id="chkExplain" class="hidden p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                        <button id="chkNext" onclick="nextChk()" class="hidden px-4 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-black"><i class="fa-solid fa-arrow-left ml-1"></i> الموقف التالي</button>
+                    </div>
+                </div>
+
+                <!-- المحور الثاني: مصادر البيانات المفتوحة الرئيسية -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الثاني</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">مصادر البيانات المفتوحة الرئيسية</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">جدول المزوّدين في الكتاب</span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">فيما يأتي أمثلة على بوابات ومنصات يمكن أن توفر بيانات مفيدة، <strong>مع ضرورة تقييم كل مجموعة بيانات وشروطها</strong>.</p>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-beschool-navy font-black border-b border-slate-200">
+                                <tr><th class="p-3">المزوّد</th><th class="p-3">الوصف</th><th class="p-3">الاستخدامات الرئيسية</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr><td class="p-3 font-black text-beschool-navy bg-sky-50/60" dir="ltr" style="text-align:right">World Bank Open Data<br><span class="text-[10px] text-slate-500" dir="rtl">بيانات البنك الدولي المفتوحة</span></td><td class="p-3">إحصاءات عن <strong>الاقتصاد والسكان والتعليم والصحة</strong> لدول مختلفة من أنحاء العالم</td><td class="p-3"><strong>المقارنات الدولية</strong>، إذا كانت التعريفات والفترات الزمنية مناسبة للسؤال</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-emerald-50/60" dir="ltr" style="text-align:right">UN Data<br><span class="text-[10px] text-slate-500" dir="rtl">بيانات الأمم المتحدة</span></td><td class="p-3">إحصاءات دولية تنشرها <strong>الأمم المتحدة والوكالات التابعة لها</strong></td><td class="p-3">موضوعات دولية متعددة، مع <strong>التحقق من مصدر المؤشر وتعريفه</strong></td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-orange-50/60" dir="ltr" style="text-align:right">Kaggle<br><span class="text-[10px] text-slate-500" dir="rtl">منصة كاجل</span></td><td class="p-3">منصة تُنظَّم عليها <strong>مسابقات لتحليل البيانات</strong>، وتُتاح فيها مجموعات بيانات في مجالات متنوعة؛ <strong>ويجب تقييم مصدر كل مجموعة وترخيصها</strong></td><td class="p-3">الحصول على بيانات لدراسة <strong>التعلّم الآلي</strong> وبحوثه</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-blue-50/60 border-2 border-blue-200 text-slate-700 leading-relaxed">
+                            <strong class="text-blue-900 font-black block mb-1"><i class="fa-solid fa-route ml-1"></i> طرق الوصول تختلف</strong>
+                            قد يكون الوصول <strong>بالتنزيل المباشر</strong> من المتصفح، أو <strong>عبر API</strong>، أو <strong>بأدوات أخرى</strong> يوفرها المصدر.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                            <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                            إذا كان سؤالك عن <strong>دول العالم</strong> (اقتصاد، سكان، تعليم) فابدأ بـ<strong>World Bank</strong>. وإذا كان عن <strong>إحصاءات الأمم المتحدة ووكالاتها</strong> فابدأ بـ<strong>UN Data</strong>. وإذا كنت تبحث عن <strong>مجموعات بيانات للتدريب على التعلّم الآلي</strong> فابحث في <strong>Kaggle</strong> مع فحص مصدر كل مجموعة.
+                        </div>
+                    </div>
+
+                    <!-- مختبر اختيار المزود -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر «اختر المزوّد المناسب»: اقرأ الغرض ثم اختر المزوّد الأنسب</strong>
+                        <div class="flex items-center justify-between text-[11px] font-black text-beschool-muted"><span id="provCounter"></span><span id="provScore"></span></div>
+                        <div id="provCase" class="p-3.5 rounded-xl bg-white border-2 border-slate-200 text-xs sm:text-sm font-bold text-beschool-navy leading-relaxed"></div>
+                        <div id="provOpts" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+                        <div id="provExplain" class="hidden p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                        <button id="provNext" onclick="nextProv()" class="hidden px-4 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-black"><i class="fa-solid fa-arrow-left ml-1"></i> الغرض التالي</button>
+                    </div>
+                </div>
+
+                <!-- المحور الثالث: الحصول على البيانات عبر واجهات برمجة التطبيقات -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الثالث</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">الحصول على البيانات عبر واجهات برمجة التطبيقات (API)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">الشكل 5.3.1 في الكتاب</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-purple-50/60 border-2 border-purple-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                        <p><strong class="text-beschool-navy">واجهة برمجة التطبيقات (API):</strong> مجموعة <strong>قواعد</strong> تتيح لبرنامج أن <strong>يطلب بيانات أو وظائف</strong> من برنامج أو خدمة أخرى. ويمكن للبرنامج إرسال الطلب <strong>مباشرة</strong> إلى API بدل تنفيذ الخطوات <strong>يدوياً</strong> في صفحة ويب، وهذا يساعد على <strong>تكرار الطلبات ومعالجة النتائج آلياً</strong> ضمن حدود الخدمة.</p>
+                        <p class="text-[11px] sm:text-xs text-slate-600">قد توفر API وصولاً برمجياً إلى بيانات أو وظائف، و<strong>مدى حداثة البيانات يعتمد على الخدمة</strong>.</p>
+                    </div>
+
+                    <!-- الشكل 5.3.1 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <strong class="block text-beschool-navy font-black text-sm text-center">الشكل 5.3.1 — استرجاع البيانات عبر API: الطلب، والاستجابة، والاستخدام</strong>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-center text-xs">
+                            <div class="p-3 rounded-xl bg-white border-2 border-blue-300 space-y-1"><span class="inline-flex w-6 h-6 rounded-full bg-beschool-navy text-white items-center justify-center font-black">1</span><i class="fa-solid fa-paper-plane block text-lg text-blue-600"></i><strong class="block text-beschool-navy font-black">الطلب</strong><span class="block text-[11px] text-slate-600 font-bold">يرسل <strong>العميل</strong> طلباً إلى <strong>نقطة نهاية (Endpoint)</strong>: عنوان أو مسار محدد في API يستقبل نوعاً معيناً من الطلبات.</span></div>
+                            <div class="p-3 rounded-xl bg-white border-2 border-purple-300 space-y-1"><span class="inline-flex w-6 h-6 rounded-full bg-beschool-navy text-white items-center justify-center font-black">2</span><i class="fa-solid fa-server block text-lg text-purple-600"></i><strong class="block text-beschool-navy font-black">الاستجابة</strong><span class="block text-[11px] text-slate-600 font-bold">يعالج <strong>الخادم</strong> الطلب، ثم يعيد استجابة قد تحتوي على <strong>بيانات</strong> أو <strong>رسالة خطأ</strong>، بصيغة تحددها الخدمة.</span></div>
+                            <div class="p-3 rounded-xl bg-white border-2 border-emerald-300 space-y-1"><span class="inline-flex w-6 h-6 rounded-full bg-beschool-navy text-white items-center justify-center font-black">3</span><i class="fa-solid fa-chart-line block text-lg text-emerald-600"></i><strong class="block text-beschool-navy font-black">الاستخدام</strong><span class="block text-[11px] text-slate-600 font-bold">يقرأ <strong>البرنامج</strong> الاستجابة، ثم يستخدم البيانات أو يتعامل مع الخطأ بحسب الحالة.</span></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-sky-50/60 border-2 border-sky-200 text-slate-700 leading-relaxed space-y-1">
+                            <strong class="text-sky-900 font-black block"><i class="fa-solid fa-code ml-1"></i> JSON (JavaScript Object Notation)</strong>
+                            <p>صيغة <strong>نصية</strong> شائعة لتمثيل البيانات المهيكلة باستخدام <strong>كائنات ومصفوفات وقيم</strong> مختلفة (أزواج <strong>اسم/قيمة</strong>). تدعمها لغات وأدوات كثيرة، <strong>لكنها ليست الصيغة الوحيدة</strong> التي قد تستخدمها API.</p>
+                            <pre dir="ltr" class="mt-2 p-2.5 rounded-lg bg-beschool-navy text-emerald-200 text-[11px] leading-relaxed overflow-x-auto text-left">{
+  "country": "EG",
+  "year": 2024,
+  "values": [12, 15, 18]
+}</pre>
+                            <p class="text-[10px] text-slate-500">مثال توضيحي: <span dir="ltr">"country"</span> اسم و<span dir="ltr">"EG"</span> قيمته، و<span dir="ltr">values</span> مصفوفة.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50/60 border-2 border-rose-200 text-slate-700 leading-relaxed space-y-1">
+                            <strong class="text-rose-800 font-black block"><i class="fa-solid fa-scale-balanced ml-1"></i> الوصول عبر API لا يلغي القواعد</strong>
+                            <p><strong>لا يلغي</strong> الوصول عبر API شروط الاستخدام أو الترخيص. اتبع <strong>حدود الطلبات</strong> وسياسات <strong>الحفظ والنشر</strong>، وتحقق من <strong>نطاق إعادة الاستخدام المسموح</strong>. ومن ذلك: تجنّب إرسال طلبات كثيرة جداً في وقت قصير.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        تخيّل مطعماً: أنت (<strong>العميل</strong>) لا تدخل المطبخ، بل تكتب طلبك في <strong>قائمة الطعام</strong> (قواعد الـ<strong>API</strong>) وتعطيه للنادل، فيذهب إلى <strong>نافذة الطلبات</strong> (<strong>نقطة النهاية</strong>). ويجهّز المطبخ (<strong>الخادم</strong>) الطلب ويعيده إليك في طبق (<strong>JSON</strong>). وإذا طلبت صنفاً غير موجود، يعود إليك النادل برسالة «غير متوفر» (<strong>رسالة خطأ</strong>).
+                    </div>
+
+                    <!-- مختبر محاكي API -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر «محاكي API»: كوّن طلبك وأرسله، ثم شاهد الاستجابة</strong>
+                        <p class="text-[11px] font-bold text-slate-500">خدمة تعليمية افتراضية، والأرقام فيها <strong>قيم توضيحية وليست بيانات حقيقية</strong>. الهدف فهم تسلسل: الطلب ← الاستجابة ← الاستخدام.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
+                            <label class="space-y-1"><span class="block text-beschool-muted">الدولة</span>
+                                <select id="apiCountry" onchange="apiReset()" class="w-full p-2 rounded-lg border-2 border-slate-200 bg-white text-beschool-navy"><option value="EG">مصر (EG)</option><option value="LY">ليبيا (LY)</option><option value="SD">السودان (SD)</option><option value="XX">رمز خاطئ (XX)</option></select></label>
+                            <label class="space-y-1"><span class="block text-beschool-muted">المؤشر</span>
+                                <select id="apiInd" onchange="apiReset()" class="w-full p-2 rounded-lg border-2 border-slate-200 bg-white text-beschool-navy"><option value="internet">مستخدمو الإنترنت (% من السكان)</option><option value="school">الالتحاق بالمدارس (%)</option></select></label>
+                            <label class="space-y-1"><span class="block text-beschool-muted">عدد الطلبات المتتالية</span>
+                                <select id="apiBurst" onchange="apiReset()" class="w-full p-2 rounded-lg border-2 border-slate-200 bg-white text-beschool-navy"><option value="1">طلب واحد</option><option value="500">500 طلب في دقيقة واحدة</option></select></label>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="apiSend()" class="px-4 py-2 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs font-black"><i class="fa-solid fa-paper-plane ml-1"></i> أرسل الطلب</button>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-white border-2 border-blue-200 space-y-1.5"><span class="inline-block text-[10px] font-black bg-blue-600 text-white px-2 py-0.5 rounded">1. الطلب (من العميل)</span><pre id="apiReq" dir="ltr" class="p-2 rounded-lg bg-slate-900 text-sky-200 text-[11px] whitespace-pre-wrap break-all text-left min-h-[70px]"></pre></div>
+                            <div class="p-3 rounded-xl bg-white border-2 border-purple-200 space-y-1.5"><span class="inline-block text-[10px] font-black bg-purple-600 text-white px-2 py-0.5 rounded">2. الاستجابة (من الخادم)</span><pre id="apiRes" dir="ltr" class="p-2 rounded-lg bg-slate-900 text-emerald-200 text-[11px] whitespace-pre-wrap text-left min-h-[70px]"></pre></div>
+                            <div class="p-3 rounded-xl bg-white border-2 border-emerald-200 space-y-1.5"><span class="inline-block text-[10px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded">3. الاستخدام (في البرنامج)</span><div id="apiUse" class="min-h-[70px] space-y-1"></div></div>
+                        </div>
+                        <div id="apiExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- المحور الرابع: استخدام البيانات والإشارة إلى المصدر -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الرابع</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">استخدام البيانات والإشارة إلى المصدر</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">استخدم البيانات بمسؤولية وأشر إلى مصدرها</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 text-slate-700 leading-relaxed">
+                            <strong class="text-amber-900 font-black block mb-1"><i class="fa-solid fa-file-contract ml-1"></i> (1) شروط الاستخدام</strong>
+                            للبيانات المفتوحة <strong>ترخيص أو شروط</strong> تحدد ما يُسمح به عند <strong>الوصول</strong> إليها و<strong>إعادة استخدامها</strong> و<strong>إعادة توزيعها</strong>. لذلك اقرأ الشروط <strong>الخاصة بكل مجموعة</strong> قبل الاستخدام.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50/60 border-2 border-blue-200 text-slate-700 leading-relaxed">
+                            <strong class="text-blue-900 font-black block mb-1"><i class="fa-solid fa-quote-right ml-1"></i> (2) الإشارة إلى المصدر (الإسناد)</strong>
+                            استخدم البيانات وفق الترخيص، وانسبها إلى المصدر بالطريقة المطلوبة. وقد يتضمن الإسناد: <strong>الجهة الناشرة، واسم مجموعة البيانات، والإصدار أو تاريخ التحديث أو الوصول، ورابط المصدر</strong>.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50/60 border-2 border-rose-200 text-slate-700 leading-relaxed">
+                            <strong class="text-rose-800 font-black block mb-1"><i class="fa-solid fa-magnifying-glass ml-1"></i> (3) الإسناد لا يثبت الموثوقية</strong>
+                            ذكر المصدر <strong>وحده لا يثبت</strong> موثوقية البيانات، لكنه يساعد الآخرين على <strong>العثور عليها وتقييمها ومراجعة التحليل</strong>. وتظل جودة البيانات والمنهج بحاجة إلى <strong>تقييم مستقل</strong>.
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        سطر المصدر يشبه <strong>عنوان البيت</strong>: لا يثبت أن البيت جميل من الداخل، لكنه يسمح لأي شخص أن <strong>يصل إليه ويراه بنفسه</strong>. ومن دون العنوان لا يستطيع أحد أن يتحقق من كلامك.
+                    </div>
+
+                    <!-- مختبر بناء سطر المصدر -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر «ابنِ سطر المصدر»: اختر العناصر التي ستكتبها تحت رسمك البياني</strong>
+                        <div class="flex flex-wrap gap-2" id="citeBtns"></div>
+                        <div class="p-3.5 rounded-xl bg-white border-2 border-slate-200 space-y-2">
+                            <span class="block text-[10px] font-black text-beschool-muted">سطر المصدر كما سيظهر تحت الرسم:</span>
+                            <p id="citeLine" class="text-xs sm:text-sm font-bold text-beschool-navy leading-relaxed"></p>
+                            <div class="h-2.5 rounded bg-slate-100 overflow-hidden"><div id="citeBar" class="bar-fill h-2.5 bg-beschool-orange" style="width:0%"></div></div>
+                        </div>
+                        <div id="citeExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-gradient-to-l from-orange-50 to-amber-50 border-2 border-orange-200 text-xs sm:text-sm text-beschool-navy font-bold leading-relaxed">
+                        <strong class="block text-beschool-orange font-black mb-1"><i class="fa-solid fa-star ml-1"></i> الفكرة الرئيسة</strong>
+                        البيانات المفتوحة قوية، لكنها <strong>لا تزال تخضع لقواعد</strong>. اختر <strong>مزوّداً موثوقاً</strong> يناسب غرضك (<span dir="ltr">World Bank Open Data</span> و<span dir="ltr">UN Data</span> و<span dir="ltr">Kaggle</span>)، واجلبها <strong>عبر المتصفح أو عبر API</strong> — حيث يرسل <strong>العميل</strong> طلباً إلى <strong>نقطة نهاية</strong> ويعيد <strong>الخادم</strong> البيانات، عادةً بصيغة <strong>JSON</strong> — واتبع دائماً <strong>شروط الاستخدام</strong> و<strong>أشر إلى المصدر</strong> حتى يمكن الوثوق بتحليلك والتحقق منه.
+                    </div>
+                </div>
+
+                <!-- إجابة السؤال الرئيسي -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-blue-200 shadow-xs space-y-3">
+                    <span class="text-xs font-black bg-blue-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-circle-question ml-1"></i> إجابة السؤال الرئيسي</span>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        كيف نختار بيانات مفتوحة ونصل إليها ونستخدمها؟ البيانات المفتوحة متاحة <strong>وفق ترخيص أو شروط تسمح بإعادة الاستخدام</strong>، و<strong>ليست كل البيانات المجانية مفتوحة</strong>. ويجب تقييم <strong>الجهة الناشرة وطريقة الجمع والتعريفات والحداثة والمناسبة للسؤال</strong>. وقد يوفر المصدر <strong>تنزيلاً مباشراً أو API</strong>؛ فيرسل العميل طلباً إلى <strong>نقطة نهاية</strong> ويعيد الخادم استجابة قد تحتوي على <strong>JSON</strong> أو صيغة أخرى أو <strong>رسالة خطأ</strong>. و<strong>لا يلغي الوصول عبر API الترخيص أو حدود الاستخدام</strong>. اتبع الشروط وانسب البيانات بالطريقة المطلوبة، مع <strong>تقييم جودة البيانات والمنهج بصورة مستقلة</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 2. تبويب المراجعة (REVISION TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-revision" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">أداة الاستذكار السريع</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">بطاقات مفاهيم الدرس 5-3 (انقر لقلب البطاقة)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted">12 بطاقة امتحانية</span>
+                    </div>
+                    <div id="flashcardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+
+                <!-- خلاصة ليلة الامتحان -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-beschool-border shadow-xs space-y-6">
+                    <div class="border-b border-beschool-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] font-black bg-orange-100 text-beschool-orange px-2.5 py-0.5 rounded-md">خلاصة ليلة الامتحان</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">تذكر دائماً (أهم مفاتيح الدرس 5-3)</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="readSummaryAloudL53()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-orange-50 hover:text-beschool-orange text-beschool-navy text-xs font-bold transition flex items-center gap-1.5">
+                                <i id="ttsIcon53" class="fa-solid fa-volume-high"></i>
+                                <span id="ttsLabel53">استمع إلى الملخص صوتياً</span>
+                            </button>
+                            <button onclick="copySummaryTextL53()" class="px-3.5 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span id="copyBtnLabel53">نسخ الملخص</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-lock-open"></i><span>1. البيانات المفتوحة:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>البيانات المفتوحة</strong> = متاحة للعموم + <strong>ترخيص أو شروط</strong> تسمح بالوصول وإعادة الاستخدام وإعادة التوزيع.<br>
+                                <strong>مجانية ≠ مفتوحة</strong> (الإتاحة وحدها لا تكفي).<br>
+                                افحص أربعة أمور: <strong>المصدر وجودته • طريقة الوصول • الترخيص • المناسبة للسؤال</strong>.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-building-columns"></i><span>2. المزوّدون الثلاثة:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong dir="ltr">World Bank Open Data</strong> ← إحصاءات الدول (اقتصاد، سكان، تعليم، صحة) ← مقارنات دولية.<br>
+                                <strong dir="ltr">UN Data</strong> ← إحصاءات الأمم المتحدة ووكالاتها ← تحقق من مصدر المؤشر وتعريفه.<br>
+                                <strong dir="ltr">Kaggle</strong> ← مسابقات تحليل بيانات + مجموعات متنوعة ← التعلّم الآلي (قيّم مصدر كل مجموعة وترخيصها).
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-plug"></i><span>3. API و JSON:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>API</strong> = قواعد تتيح لبرنامج أن يطلب بيانات أو وظائف من خدمة أخرى.<br>
+                                <strong>التسلسل</strong>: العميل يرسل طلباً إلى <strong>نقطة النهاية</strong> ← الخادم يعالج ويعيد <strong>بيانات أو رسالة خطأ</strong> ← البرنامج يستخدم البيانات أو يتعامل مع الخطأ.<br>
+                                <strong>JSON</strong> = صيغة نصية (كائنات، مصفوفات، اسم/قيمة) — شائعة لكنها <strong>ليست الوحيدة</strong>.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-quote-right"></i><span>4. الشروط والإسناد:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                اقرأ <strong>شروط كل مجموعة</strong> قبل الاستخدام.<br>
+                                <strong>الإسناد</strong>: الجهة الناشرة + اسم المجموعة + الإصدار/تاريخ التحديث أو الوصول + الرابط.<br>
+                                الإسناد يساعد الآخرين على <strong>العثور على البيانات وتقييمها ومراجعة التحليل</strong>، لكنه لا يثبت الموثوقية وحده.
+                            </p>
+                        </div>
+                        <div class="md:col-span-2 p-4 rounded-xl bg-rose-50 border-2 border-rose-200 space-y-2">
+                            <div class="flex items-center gap-2 text-rose-700 font-black"><i class="fa-solid fa-triangle-exclamation"></i><span>5. فخاخ الامتحان:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                • «البيانات مفتوحة، إذن أستخدمها بحرية دون قراءة الشروط» ← <strong>خطأ</strong>.<br>
+                                • «الإشارة إلى المصدر مطلوبة فقط للبيانات المدفوعة» ← <strong>خطأ</strong>؛ مطلوبة للمفتوحة أيضاً.<br>
+                                • «البيانات التي نحصل عليها عبر API لا تحتاج إلى شروط استخدام» ← <strong>خطأ</strong>؛ API لا يلغي الترخيص.<br>
+                                • <strong>العميل</strong> هو من يرسل الطلب، و<strong>الخادم</strong> هو من يعيد البيانات (وليس العكس).<br>
+                                • JSON شائعة لكنها <strong>ليست الصيغة الوحيدة</strong>.<br>
+                                • ذكر المصدر <strong>لا يثبت وحده</strong> أن البيانات موثوقة.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 3. تبويب حل تمارين الكتاب (BOOK SOLUTIONS TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-book-solutions" class="space-y-6 hidden">
+                <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-2xl p-6 sm:p-7 shadow-xs space-y-2 text-right">
+                    <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-lg text-xs font-black">
+                        <i class="fa-solid fa-award"></i>
+                        <span>حلول نموذجية وشاملة لكافة تدريبات الدرس 5-3</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black">حل جميع تدريبات وأسئلة كتاب الوزارة + تمارين إضافية تفاعلية</h2>
+                    <p class="text-xs sm:text-sm text-orange-50 font-medium leading-relaxed">
+                        توقف وفكر، المثال المحلول، سؤال نمط الامتحان (6 درجات)، تدرّب 1 و 2، فكّر كمهندس، طبّق ما تعلمته، التمارين، فكّر وتحدَّ نفسك — ثم صالة التدريب: صح وخطأ، توصيل، إكمال، وأسئلة مقالية بنماذج إجابة.
+                    </p>
+                </div>
+
+                <!-- توقف وفكر -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-blue-100 text-blue-800 px-3 py-1 rounded-lg">حل أسئلة «توقف وفكر» في الدرس 5-3</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 1: البيانات «المفتوحة» لا تزال لها قواعد — ما الأمران اللذان يجب عليك التحقق منهما قبل استخدامها؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: (1) <strong>شروط الاستخدام أو الترخيص</strong>: ماذا يُسمح لي أن أفعل بالبيانات (استخدام، إعادة نشر، إعادة توزيع)؟ (2) <strong>متطلبات الإشارة إلى المصدر</strong>: كيف يجب أن أذكر الجهة الناشرة واسم المجموعة والتاريخ والرابط؟ وإلى جانب ذلك أقيّم موثوقية المصدر ومناسبة البيانات لسؤالي.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 2: في استدعاء واجهة برمجة التطبيقات، من الذي يرسل الطلب، ومن الذي يعيد البيانات؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: <strong>العميل</strong> (برنامجك أو تطبيقك) هو الذي <strong>يرسل الطلب</strong> إلى نقطة النهاية، و<strong>الخادم</strong> هو الذي يعالج الطلب و<strong>يعيد الاستجابة</strong>: بيانات (غالباً بصيغة JSON) أو رسالة خطأ.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 3 (بجوار تدرّب 2): أي مزوّد يناسب أي غرض — وهل ستستخدم متصفحاً أم واجهة برمجة تطبيقات؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: لمقارنة الناتج المحلي الإجمالي بين الدول ← <strong>World Bank Open Data</strong>. ولمجموعات بيانات متنوعة لدراسة التعلّم الآلي ← <strong>Kaggle</strong>. وأستخدم <strong>المتصفح</strong> إذا كنت أحتاج إلى تنزيل ملف مرة واحدة، وأستخدم <strong>API</strong> إذا كنت أحتاج إلى <strong>تكرار الطلبات</strong> أو تحديث البيانات ومعالجتها <strong>آلياً</strong> داخل برنامج.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المثال المحلول -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-purple-100 text-purple-800 px-3 py-1 rounded-lg">حل «المثال المحلول»</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <strong class="text-beschool-navy block font-black">1. ضع علامة (○) أو (✗):</strong>
+                            <p>أ) تنشر World Bank Open Data إحصاءات عن الاقتصاد والسكان والتعليم وما إلى ذلك لدول العالم: <strong class="text-emerald-700">(○)</strong> — وصف صحيح لـ World Bank Open Data.</p>
+                            <p>ب) باستخدام واجهة برمجة التطبيقات، يمكن الحصول على البيانات اللازمة مباشرة دون المرور عبر متصفح: <strong class="text-emerald-700">(○)</strong> — وصف صحيح لواجهة برمجة التطبيقات.</p>
+                            <p>جـ) طالما أن البيانات مفتوحة، يمكن استخدامها بحرية دون التحقق من شروط الاستخدام: <strong class="text-rose-700">(✗)</strong> — حتى مع البيانات المفتوحة تختلف شروط الاستخدام لكل مجموعة بيانات، لذا يجب التحقق منها دائماً قبل الاستخدام.</p>
+                            <p>د) عند استخدام البيانات، يُطلب الإشارة إلى المزوّد واسم البيانات وتاريخ الحصول عليها وعنوان URL وما إلى ذلك كمصدر: <strong class="text-emerald-700">(○)</strong> — محتوى صحيح للإشارة إلى المصدر.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">2. المطابقة:</strong>
+                            <p>• 1. ينشر إحصاءات عن الاقتصاد والسكان والتعليم لدول العالم: <strong>(ب) World Bank Open Data</strong>.</p>
+                            <p>• 2. يوفر إحصاءات دولية تنشرها الأمم المتحدة والوكالات التابعة لها: <strong>(أ) UN Data</strong>.</p>
+                            <p>• 3. منصة تجري مسابقات تحليل البيانات: <strong>(جـ) Kaggle</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- سؤال نمط الامتحان -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-beschool-orange shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-beschool-orange text-white px-3 py-1 rounded-lg">سؤال نمط الامتحان المقالي [6 درجات]</span>
+                        <span class="text-xs font-bold text-beschool-navy">سلم توزيع الدرجات المقترح</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200 font-bold text-beschool-navy text-xs sm:text-sm">
+                        نص السؤال: «اشرح لماذا يجب على المحلل التحقق من شروط الاستخدام والإشارة إلى المصدر حتى عندما تكون البيانات مجانية ومفتوحة. [6 درجات] (استعن بـ: حقك في استخدام البيانات، والموثوقية، والسماح للآخرين بالتحقق).»
+                    </div>
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>1. حقك في استخدام البيانات [درجتان]:</strong> كون البيانات مجانية أو متاحة <strong>لا يعني</strong> أنه مسموح بكل شيء؛ فالترخيص أو شروط الاستخدام تحدد ما يُسمح به عند <strong>الوصول وإعادة الاستخدام وإعادة التوزيع</strong> (مثل إعادة نشر رسم بياني في تقرير عام)، وتختلف الشروط من مجموعة إلى أخرى، لذلك يجب قراءتها قبل الاستخدام.</div>
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>2. الموثوقية [درجتان]:</strong> ذكر <strong>الجهة الناشرة واسم المجموعة وتاريخ التحديث أو الوصول</strong> يوضح من أين جاءت الأرقام ومدى حداثتها، فيمكن تقييم جودتها. لكن الإسناد <strong>وحده لا يثبت</strong> الموثوقية؛ فالمحلل يظل مسؤولاً عن تقييم جودة البيانات والمنهج بصورة مستقلة.</div>
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>3. السماح للآخرين بالتحقق [درجتان]:</strong> الإشارة إلى المصدر (مع <strong>الرابط</strong>) تساعد الآخرين على <strong>العثور على البيانات نفسها</strong> وتقييمها و<strong>مراجعة التحليل أو إعادته</strong>، فيصبح التحليل قابلاً للتحقق وجديراً بالثقة. كما أن الإسناد يكون غالباً <strong>شرطاً من شروط الترخيص</strong> نفسه.</div>
+                    </div>
+                </div>
+
+                <!-- تدرب 1 و 2 -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-emerald-100 text-emerald-800 px-3 py-1 rounded-lg">حل أسئلة «تدرّب 1 و 2»</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">تدرّب 1:</strong>
+                            <p>1. بوابة البيانات المفتوحة التابعة للبنك الدولي التي تنشر إحصاءات لدول العالم: <strong dir="ltr">World Bank Open Data</strong>.</p>
+                            <p>2. المصطلح الذي يشير إلى قواعد تفاعل أجزاء البرمجيات مع بعضها، ويُستخدم في خدمات الويب للحصول على البيانات: <strong>واجهة برمجة التطبيقات (API)</strong>.</p>
+                            <p>3. صيغة نصية شائعة قد تستخدمها API لتمثيل البيانات المهيكلة: <strong>JSON</strong>.</p>
+                            <p>4. المصطلح الذي يعني ذكر معلومات المصدر بالطريقة التي يطلبها الترخيص أو معيار الاستشهاد: <strong>الإشارة إلى المصدر (الإسناد أو الاستشهاد)</strong>.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">تدرّب 2:</strong>
+                            <p>(1) التسلسل الأدق للحصول على البيانات عبر API: <strong>(أ) يرسل العميل طلباً إلى الخادم، ويعيد الخادم البيانات بصيغة مثل JSON</strong>. (ب: الخادم لا يرسل من جانب واحد دون طلب، جـ: العملاء لا يتبادلون البيانات مباشرة في هذا النموذج، د: الخادم يعيد البيانات عند الطلب).</p>
+                            <p>(2) الغرض 1 (مقارنة الناتج المحلي الإجمالي بين الدول): <strong>(ب) World Bank Open Data</strong>. الغرض 2 (مجموعات بيانات من مجالات متنوعة لدراسة التعلّم الآلي): <strong>(جـ) Kaggle</strong>.</p>
+                            <p>(3) الوصف الأدق لاستخدام البيانات المفتوحة: <strong>(جـ) حتى عند استخدام البيانات المفتوحة، يُطلب الإشارة إلى المزوّد واسم البيانات وتاريخ الحصول عليها وعنوان URL كمصدر</strong>. (أ: يجب التحقق من الشروط، ب: الإسناد مطلوب للبيانات المفتوحة أيضاً، د: API لا يلغي شروط الاستخدام).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فكر كمهندس وطبق ما تعلمته -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1 rounded-lg">حل ورشة «فكّر كمهندس: ابحث ثم قرر» وسؤال «طبّق ما تعلمته»</span>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2 text-slate-700">
+                        <p class="font-bold text-beschool-navy">فكّر كمهندس (مشروع مدرسي: كيف تغيّر الوصول إلى الإنترنت في مصر خلال السنوات العشر الماضية مقارنة بدولتين مجاورتين) — نموذج إجابة:</p>
+                        <p><strong>نقطة البداية (من السؤال لا من المصدر):</strong> الحقول المطلوبة هي <strong>الدولة، والسنة، ومعدل الوصول إلى الإنترنت</strong>. والدولتان المجاورتان مثلاً: <strong>ليبيا والسودان</strong>.</p>
+                        <p><strong>1. افحص مصدرين:</strong> <strong>World Bank Open Data</strong>: يوجد فيه مؤشر «نسبة الأفراد الذين يستخدمون الإنترنت (% من السكان)» حسب الدولة والسنة، ومصدره الأصلي الاتحاد الدولي للاتصالات (ITU). <strong>UN Data</strong>: قد يعرض مؤشرات قريبة منقولة من وكالات الأمم المتحدة. أدوّن لكل مصدر: هل توجد الأرقام فعلاً للدول الثلاث، وما <strong>آخر سنة متاحة</strong> (قد تتأخر السنوات الأخيرة لبعض الدول).</p>
+                        <p><strong>2. حلّل المناسبة والقواعد:</strong> أقارن بين المصدرين في أمور لا يذكرها جدول الدرس: <strong>إلى أي سنة تمتد البيانات في الماضي</strong>، و<strong>هل تعريف المؤشر واحد للدول الثلاث</strong>، و<strong>هل تسمح شروط الاستخدام بإعادة نشر رسم بياني في تقرير عام</strong> (وما الإسناد المطلوب). <strong>خطر اختيار مصدر خاطئ:</strong> لو أخذت ملفاً مجهول المصدر من منصة عامة، فقد تكون الأرقام قديمة أو بتعريف مختلف (مثلاً «اشتراكات الإنترنت» بدلاً من «مستخدمي الإنترنت»)، فتصبح المقارنة بين الدول مضللة.</p>
+                        <p><strong>3. قرّر:</strong> أختار <strong>World Bank Open Data</strong> لأنه يغطي الدول الثلاث بالمؤشر نفسه وعلى سنوات متتالية، و<strong>أنزّل الملف من المتصفح</strong> لأنه طلب لمرة واحدة لمشروع مدرسي (وأستخدم <strong>API</strong> فقط إذا أردت تحديث الرسم آلياً). ثم أكتب سطر المصدر: <strong>«المصدر: البنك الدولي، World Bank Open Data، مؤشر نسبة الأفراد الذين يستخدمون الإنترنت (% من السكان)، تاريخ الوصول: [اليوم/الشهر/السنة]، الرابط: [رابط صفحة المؤشر]»</strong>. الاختيار الصحيح: ☑ <strong>اختر مصدراً موثوقاً واتبع قواعده</strong> — وليس «خذ أول مجموعة بيانات تجدها».</p>
+
+                        <p class="font-bold text-beschool-navy pt-2">طبّق ما تعلمته (تطبيق طقس يعرض توقعات اليوم من خدمة عامة — صف الطلب والاستجابة):</p>
+                        <p><strong>الطلب:</strong> التطبيق (<strong>العميل</strong>) يرسل طلباً إلى <strong>نقطة نهاية</strong> في API خدمة الطقس، ويحدد فيه مثلاً المدينة أو الموقع واليوم. <strong>الاستجابة:</strong> <strong>الخادم</strong> يعالج الطلب ويعيد استجابة فيها بيانات التوقعات (درجة الحرارة، والحالة، واحتمال المطر)، بصيغة محتملة مثل <strong>JSON</strong>، أو يعيد <strong>رسالة خطأ</strong> إذا كان الطلب غير صحيح. <strong>الاستخدام:</strong> يقرأ التطبيق الاستجابة ويعرضها على الشاشة. <strong>تنبيه:</strong> الصيغة <strong>تعتمد على الخدمة</strong>؛ فـJSON شائعة لكنها ليست الوحيدة، ويجب الالتزام بشروط الخدمة وحدود الطلبات.</p>
+                    </div>
+                </div>
+
+                <!-- التمارين -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-beschool-navy text-white px-3 py-1 rounded-lg">حل التمارين الختامية وفكّر وتحدَّ نفسك</span>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2 text-slate-700">
+                        <p><strong>تمرين 1 (اختبر فهمك):</strong> أجب عن أسئلة «تدرّب» دون الرجوع إلى «ملحوظة مهمة»، ثم راجع إجاباتك من الحلول أعلاه وبطاقات المراجعة.</p>
+                        <p><strong>تمرين 2 — إكمال الفراغات:</strong> (1) <strong dir="ltr">World Bank Open Data</strong> (أو <span dir="ltr">UN Data</span>) — (2) <strong>واجهة برمجة التطبيقات (API)</strong> — (3) <strong>JSON</strong> — (4) <strong>شروط الاستخدام (الترخيص)</strong> — (5) <strong>الإشارة (الإسناد)</strong>.</p>
+                        <p><strong>تمرين 3 (1) — الوصف الأدق لـ Kaggle:</strong> <strong>(جـ) منصة تجري مسابقات تحليل البيانات، وتُتاح فيها مجموعات بيانات في مجالات متنوعة للعموم</strong>. (أ: هذا World Bank Open Data، ب: هذا UN Data، د: وصف لا علاقة له بالدرس).</p>
+                        <p><strong>تمرين 3 (2) — الخيار الذي لا يُعد وصفاً مناسباً للإشارة إلى المصدر:</strong> <strong>(د) عند استخدام البيانات المفتوحة، لا حاجة للإشارة إلى المصدر</strong> — وهذا خطأ؛ فالإشارة إلى المصدر مطلوبة للبيانات المفتوحة أيضاً. (أ، ب، جـ أوصاف صحيحة).</p>
+                        <p><strong>تمرين 3 (3) — الخيار الذي لا يُعد نقطة تنبيه مناسبة عند استخدام API:</strong> <strong>(د) بسبب طريقة عمل واجهات برمجة التطبيقات، يمكن استخدامها دون التحقق من شروط الاستخدام</strong> — وهذا خطأ؛ فالوصول عبر API لا يلغي الترخيص أو الشروط. (أ، ب، جـ تنبيهات صحيحة).</p>
+                        <p class="pt-2 border-t border-slate-200"><strong>فكّر وتحدَّ نفسك — تأمّل (رسم بياني رأيته على الإنترنت بدون مصدر):</strong> غالباً لا أستطيع أن أثق به تماماً؛ لأنني لا أعرف من جمع الأرقام ولا متى ولا كيف. و<strong>السطر الواحد الذي كان سيغيّر ذلك</strong> هو <strong>سطر المصدر</strong> (الجهة الناشرة، واسم البيانات، والتاريخ، والرابط)، لأنه يسمح لي بالرجوع إلى البيانات الأصلية والتحقق منها بنفسي.</p>
+                        <p><strong>تحدَّ (سطر مصدر واحد لرسم من بيانات البنك الدولي نزّلتها اليوم):</strong> <strong>«المصدر: البنك الدولي — World Bank Open Data، [اسم المؤشر]، تاريخ الوصول: [تاريخ اليوم]، [الرابط]»</strong>. <strong>العنصر الذي لن أحذفه أبداً:</strong> <strong>الجهة الناشرة واسم المجموعة</strong>؛ لأنه من دونهما لا يستطيع القارئ أن يعرف من أين جاءت الأرقام ولا أن يبحث عنها. (ويليه في الأهمية <strong>تاريخ الوصول</strong>، لأن البيانات المفتوحة تُحدَّث فتتغير الأرقام).</p>
+                    </div>
+                </div>
+
+                <!-- صالة التدريب: صح وخطأ -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-dumbbell ml-1"></i> صالة التدريب (1): صواب أم خطأ؟ — 20 عبارة مع تصحيح فوري</span>
+                        <span id="tfScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800"></span>
+                    </div>
+                    <div id="tfList" class="space-y-2.5 text-xs sm:text-sm"></div>
+                    <button onclick="resetTF()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-rotate-right ml-1"></i> إعادة التمرين</button>
+                </div>
+
+                <!-- صالة التدريب: توصيل -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-link ml-1"></i> صالة التدريب (2): وصّل المصطلح بوصفه</span>
+                        <span class="text-[11px] font-bold text-beschool-muted">اختر من القائمة المجاورة لكل مصطلح، ثم اضغط «صحّح»</span>
+                    </div>
+                    <div id="matchList" class="space-y-2 text-xs sm:text-sm"></div>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <button onclick="checkMatch()" class="px-4 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-black"><i class="fa-solid fa-check-double ml-1"></i> صحّح</button>
+                        <button onclick="renderMatch()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-black text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-rotate-right ml-1"></i> إعادة</button>
+                        <span id="matchResult" class="text-xs font-black"></span>
+                    </div>
+                </div>
+
+                <!-- صالة التدريب: إكمال -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-pen ml-1"></i> صالة التدريب (3): أكمل الفراغ بالكلمة المناسبة</span>
+                        <span id="fillScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800"></span>
+                    </div>
+                    <div id="fillList" class="space-y-2.5 text-xs sm:text-sm"></div>
+                </div>
+
+                <!-- صالة التدريب: مقالي وفكر كمهندس -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-feather ml-1"></i> صالة التدريب (4): أسئلة مقالية وفكّر كمهندس — أجب في ورقة أولاً، ثم اكشف نموذج الإجابة</span>
+                    </div>
+                    <div id="essayAccordion" class="space-y-3 text-xs sm:text-sm"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 4. تبويب الاختبار (QUIZ TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-questions" class="space-y-6 hidden">
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl p-6 sm:p-8 border border-beschool-border shadow-xs space-y-6">
+                    <div class="border-b border-beschool-border pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-orange-100 text-beschool-orange px-2.5 py-0.5 rounded-md">اختبار تفاعلي مصحح ذاتياً • اختياري</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">بنك أسئلة الدرس 5-3 (50 سؤالاً تحليلياً ودقيقاً)</h3>
+                        </div>
+                        <div class="text-left font-mono">
+                            <span class="text-xs text-beschool-muted block font-bold">السؤال</span>
+                            <span class="text-base font-black text-beschool-orange"><span id="activeQIndex">1</span> / <span id="totalQCount">50</span></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-beschool-border">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-black text-beschool-slate"><i class="fa-solid fa-list-check ml-1 text-beschool-orange"></i> الانتقال السريع للأسئلة:</span>
+                            <span class="text-[10px] text-beschool-muted font-bold" id="quizAnsweredBadge">تمت الإجابة: 0 / 50</span>
+                        </div>
+                        <div id="quickNavGrid" class="grid grid-cols-10 gap-1.5 text-center"></div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-4"></div>
+
+                    <div class="pt-4 border-t border-beschool-border flex items-center justify-between gap-2">
+                        <button id="btnPrevQ" onclick="prevQuestion()" class="px-4 py-2 rounded-xl text-xs font-bold text-beschool-slate hover:bg-slate-100 transition hidden">
+                            <i class="fa-solid fa-arrow-right ml-1"></i> السابق
+                        </button>
+                        <div class="flex-1"></div>
+                        <button id="btnNextQ" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-black transition flex items-center gap-1.5 shadow-xs">
+                            <span>السؤال التالي</span>
+                            <i class="fa-solid fa-arrow-left mr-1"></i>
+                        </button>
+                    </div>
+
+                    <div id="quizScoreboard" class="hidden text-center py-6 space-y-5 bg-slate-50 rounded-2xl border border-beschool-border p-6">
+                        <div id="scoreIconContainer" class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h4 class="text-xl sm:text-2xl font-black text-beschool-navy">اكتمل التقييم بنجاح!</h4>
+                        <p class="text-sm font-black text-beschool-orange">الطالب: <span id="quizStudentNameDisplay">طالب متميز</span></p>
+                        <p id="quizScoreText" class="text-sm font-bold text-beschool-slate">درجتك المستحقة: 50 من 50</p>
+                        <div id="motivationCard" class="max-w-xl mx-auto p-4 sm:p-5 rounded-2xl border text-right space-y-2 shadow-xs transition"></div>
+                        <div class="max-w-xl mx-auto bg-white p-3 rounded-xl border border-beschool-border text-xs text-beschool-slate space-y-1">
+                            <p id="quizStatsDetails">صحيحة: 50 | غير صحيحة: 0</p>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="resetQuizEngine()" class="px-5 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-xs">
+                                <i class="fa-solid fa-rotate-right"></i><span>إعادة الاختبار بالكامل</span>
+                            </button>
+                            <button onclick="switchNavTab('study')" class="px-5 py-2.5 rounded-xl bg-white border border-beschool-border text-beschool-navy text-xs sm:text-sm font-bold hover:bg-slate-100 transition flex items-center gap-2">
+                                <i class="fa-solid fa-book-open"></i><span>مراجعة الشرح</span>
+                            </button>
+                        </div>
+                        <div class="pt-6 border-t border-beschool-border text-right space-y-4">
+                            <h5 class="text-sm sm:text-base font-black text-beschool-navy flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-check text-beschool-orange"></i><span>مراجعة تفصيلية لجميع الأسئلة الـ 50:</span>
+                            </h5>
+                            <div id="quizReviewList" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="bg-white border-t border-beschool-border py-8 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-right">
+                <div class="flex flex-col items-center md:items-start leading-tight select-none">
+                    <div dir="ltr" class="flex items-baseline font-black text-2xl sm:text-3xl tracking-tight leading-none">
+                        <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                    </div>
+                    <span class="text-xs sm:text-sm font-black text-beschool-navy mt-1">مدرسة البرمجة</span>
+                    <span class="text-[11px] text-beschool-muted mt-1">الدرس 5-3: البيانات المفتوحة وواجهات برمجة التطبيقات • الصف الثاني الثانوي</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let currentStudentName = "";
+
+        function goToNameEntryScreen() {
+            document.getElementById('screen-landing').classList.add('hidden');
+            const nameScreen = document.getElementById('screen-name-entry');
+            nameScreen.classList.remove('hidden');
+            const input = document.getElementById('studentNameInput');
+            if (input) input.focus();
+        }
+
+        function goToLandingScreen() {
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-landing').classList.remove('hidden');
+        }
+
+        function startPlatformWithStudentName() {
+            const input = document.getElementById('studentNameInput');
+            const errAlert = document.getElementById('nameErrorAlert');
+            const val = input ? input.value.trim() : "";
+
+            if (!val) {
+                if (errAlert) errAlert.classList.remove('hidden');
+                if (input) input.focus();
+                return;
+            }
+
+            if (errAlert) errAlert.classList.add('hidden');
+            currentStudentName = val;
+
+            const headerNameElem = document.getElementById('headerStudentName');
+            if (headerNameElem) headerNameElem.innerText = currentStudentName;
+
+            const scoreNameElem = document.getElementById('quizStudentNameDisplay');
+            if (scoreNameElem) scoreNameElem.innerText = currentStudentName;
+
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-main-platform').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitToLanding() {
+            document.getElementById('screen-main-platform').classList.add('hidden');
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-landing').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchNavTab(targetTab) {
+            const tabs = ['study', 'revision', 'book-solutions', 'questions'];
+            tabs.forEach(t => {
+                const pane = document.getElementById('pane-' + t);
+                const navBtn = document.getElementById('tabNav-' + t);
+                if (pane) pane.classList.add('hidden');
+                if (navBtn) navBtn.classList.remove('active');
+            });
+
+            const activePane = document.getElementById('pane-' + targetTab);
+            const activeNavBtn = document.getElementById('tabNav-' + targetTab);
+            if (activePane) activePane.classList.remove('hidden');
+            if (activeNavBtn) activeNavBtn.classList.add('active');
+
+            window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+        // ===================== المختبرات التفاعلية للدرس 5-3 =====================
+        const pill = (on, col) => on
+            ? `lab-pill border-${col}-400 bg-${col}-50 text-${col}-800`
+            : 'lab-pill border-slate-200 bg-white text-slate-500 hover:bg-slate-100';
+        function shuffleIdx(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+        // ----- مختبر عام: موقف ← خيارات ← تفسير -----
+        function makeCaseLab(cfg) {
+            const st = { idx: 0, pick: null, right: 0, done: 0 };
+            function render() {
+                const c = cfg.cases[st.idx];
+                document.getElementById(cfg.id + 'Counter').innerText = `${cfg.label} ${st.idx + 1} من ${cfg.cases.length}`;
+                document.getElementById(cfg.id + 'Score').innerText = `صحيح: ${st.right} / ${st.done}`;
+                document.getElementById(cfg.id + 'Case').innerHTML = c[0];
+                document.getElementById(cfg.id + 'Opts').innerHTML = cfg.opts.map((o, i) => {
+                    let cls = 'border-slate-200 bg-white text-beschool-navy hover:bg-slate-100';
+                    if (st.pick !== null) {
+                        if (i === c[1]) cls = 'border-emerald-500 bg-emerald-600 text-white';
+                        else if (i === st.pick) cls = 'border-rose-500 bg-rose-600 text-white';
+                        else cls = 'border-slate-200 bg-white text-slate-300';
+                    }
+                    return `<button onclick="${cfg.id}Pick(${i})" class="ex-btn p-2.5 rounded-xl border-2 text-xs font-black text-right ${cls}">${o}</button>`;
+                }).join('');
+                const ex = document.getElementById(cfg.id + 'Explain');
+                const nx = document.getElementById(cfg.id + 'Next');
+                if (st.pick === null) { ex.classList.add('hidden'); nx.classList.add('hidden'); }
+                else {
+                    const ok = st.pick === c[1];
+                    ex.innerHTML = `<span class="${ok ? 'text-emerald-700' : 'text-rose-700'} font-black"><i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'} ml-1"></i>${ok ? 'قرار صحيح.' : 'ليس هذا القرار الأنسب.'}</span> ${c[2]}`;
+                    ex.classList.remove('hidden'); nx.classList.remove('hidden');
+                    nx.innerHTML = st.idx === cfg.cases.length - 1 ? '<i class="fa-solid fa-rotate-right ml-1"></i> ابدأ من جديد' : `<i class="fa-solid fa-arrow-left ml-1"></i> ${cfg.nextLbl}`;
+                }
+            }
+            window[cfg.id + 'Pick'] = i => { if (st.pick !== null) return; st.pick = i; st.done++; if (i === cfg.cases[st.idx][1]) st.right++; render(); };
+            window[cfg.id + 'NextFn'] = () => { st.pick = null; if (st.idx === cfg.cases.length - 1) { st.idx = 0; st.right = 0; st.done = 0; } else st.idx++; render(); };
+            return render;
+        }
+
+        // مختبر 1: افحص قبل أن تستخدم
+        const renderChk = makeCaseLab({
+            id: 'chk', label: 'الموقف', nextLbl: 'الموقف التالي',
+            opts: ['استخدمها، فهي مناسبة وشروطها واضحة', 'اقرأ الترخيص أو الشروط أولاً', 'تحقق من الجهة الناشرة وطريقة الجمع', 'ابحث عن مصدر آخر يناسب سؤالك'],
+            cases: [
+                ['وجدت جدولاً <strong>مجانياً</strong> على موقع، لكن لا توجد أي صفحة توضح هل يُسمح بإعادة نشره أو استخدامه في تقرير.', 1, 'الإتاحة المجانية وحدها لا تجعل البيانات مفتوحة. يجب أن تعرف ما يسمح به <strong>الترخيص أو الشروط</strong> قبل الاستخدام.'],
+                ['ملف عن «متوسط دخل الأسر» على منصة عامة، لكن <strong>لا يُذكر من جمعه ولا كيف ولا متى</strong>.', 2, 'من الأمور الأربعة: <strong>المصدر وجودته</strong>. من دون الجهة الناشرة وطريقة الجمع وتاريخ التحديث لا تستطيع أن تقيّم البيانات.'],
+                ['سؤالك عن <strong>نسبة مستخدمي الإنترنت في 2024</strong>، والمجموعة التي وجدتها تتوقف عند سنة <strong>2015</strong>.', 3, 'البيانات <strong>لا تناسب السؤال</strong> (الحداثة والفترة الزمنية). ابحث عن مصدر يحتوي فعلاً على السنوات التي تحتاجها.'],
+                ['مؤشر من <strong>World Bank Open Data</strong> يغطي الدول والسنوات المطلوبة، وقرأت ترخيصه وعرفت طريقة الإسناد المطلوبة.', 0, 'تحققت من الأمور الأربعة: المصدر، وطريقة الوصول، والترخيص، والمناسبة للسؤال. استخدمها <strong>وأشر إلى المصدر</strong> بالطريقة المطلوبة.'],
+                ['تريد إعادة نشر رسم بياني من مجموعة بيانات في <strong>تقرير عام</strong> للمدرسة، ولم تقرأ شروط المجموعة بعد.', 1, 'إعادة النشر وإعادة التوزيع تحددهما <strong>شروط الاستخدام</strong>، وهي تختلف من مجموعة إلى أخرى. اقرأها قبل النشر.'],
+                ['مجموعة بيانات على <strong>Kaggle</strong> رفعها مستخدم، ووصفها يقول «بيانات حقيقية» من دون ذكر المصدر الأصلي.', 2, 'الكتاب يطلب <strong>تقييم مصدر كل مجموعة على Kaggle وترخيصها</strong>؛ فالمنصة نفسها لا تضمن جودة كل مجموعة.']
+            ]
+        });
+        function nextChk() { chkNextFn(); }
+
+        // مختبر 2: اختر المزوّد المناسب
+        const renderProv = makeCaseLab({
+            id: 'prov', label: 'الغرض', nextLbl: 'الغرض التالي',
+            opts: ['World Bank Open Data', 'UN Data', 'Kaggle'],
+            cases: [
+                ['تريد <strong>مقارنة الناتج المحلي الإجمالي</strong> بين عدة دول.', 0, 'إحصاءات الاقتصاد للدول تنشرها <strong>World Bank Open Data</strong>، وهي مناسبة للمقارنات الدولية إذا كانت التعريفات والفترات مناسبة.'],
+                ['تبحث عن <strong>مجموعات بيانات متنوعة</strong> لتدريب نموذج <strong>تعلّم آلي</strong> بسيط.', 2, '<strong>Kaggle</strong> منصة مسابقات تحليل بيانات، وتتاح فيها مجموعات متنوعة لدراسة التعلّم الآلي، مع ضرورة تقييم مصدر كل مجموعة وترخيصها.'],
+                ['تحتاج إلى <strong>إحصاءات دولية</strong> تنشرها <strong>الأمم المتحدة ووكالاتها</strong>.', 1, '<strong>UN Data</strong> توفر إحصاءات دولية تنشرها الأمم المتحدة والوكالات التابعة لها، مع التحقق من مصدر المؤشر وتعريفه.'],
+                ['تريد مقارنة <strong>نسبة الالتحاق بالتعليم</strong> بين مصر والأردن خلال عشر سنوات.', 0, 'إحصاءات <strong>التعليم</strong> للدول من البيانات التي تنشرها <strong>World Bank Open Data</strong>.'],
+                ['تريد المشاركة في <strong>مسابقة لتحليل البيانات</strong> والتعلّم من حلول الآخرين.', 2, 'المسابقات هي ما يميّز <strong>Kaggle</strong>.'],
+                ['تبحث عن مؤشر دولي، وتريد التأكد من <strong>الوكالة الأممية</strong> التي أصدرته ومن تعريفه.', 1, 'في <strong>UN Data</strong> تأتي المؤشرات من الأمم المتحدة ووكالاتها، ويطلب الكتاب <strong>التحقق من مصدر المؤشر وتعريفه</strong>.']
+            ]
+        });
+        function nextProv() { provNextFn(); }
+
+        // مختبر 3: محاكي API (قيم توضيحية فقط)
+        const API_DEMO = {
+            internet: { name: 'internet_users_pct', EG: [[2022, 41], [2023, 44], [2024, 47]], LY: [[2022, 38], [2023, 40], [2024, 43]], SD: [[2022, 22], [2023, 24], [2024, 26]] },
+            school: { name: 'school_enrollment_pct', EG: [[2022, 88], [2023, 89], [2024, 90]], LY: [[2022, 84], [2023, 85], [2024, 85]], SD: [[2022, 61], [2023, 62], [2024, 63]] }
+        };
+        const API_NAMES = { EG: 'مصر', LY: 'ليبيا', SD: 'السودان', XX: 'رمز خاطئ' };
+        function apiReq() {
+            const c = document.getElementById('apiCountry').value, ind = document.getElementById('apiInd').value, b = document.getElementById('apiBurst').value;
+            return { c, ind, b, url: `GET https://api.example-data.org/v1/countries/${c}/indicators/${API_DEMO[ind].name}?years=2022-2024` };
+        }
+        function apiReset() {
+            const r = apiReq();
+            document.getElementById('apiReq').textContent = r.url + (r.b === '500' ? '\n(× 500 مرة خلال دقيقة)' : '');
+            document.getElementById('apiRes').textContent = '… لم يُرسل الطلب بعد';
+            document.getElementById('apiUse').innerHTML = '<span class="text-[11px] font-bold text-slate-400">ينتظر البرنامج الاستجابة.</span>';
+            document.getElementById('apiExplain').innerHTML = 'هذا هو <strong>الطلب</strong> الذي سيرسله <strong>العميل</strong>. لاحظ <strong>نقطة النهاية</strong>: المسار <span dir="ltr" class="font-mono">/countries/…/indicators/…</span> الذي يستقبل هذا النوع من الطلبات. اضغط «أرسل الطلب».';
+        }
+        function apiSend() {
+            const r = apiReq();
+            const res = document.getElementById('apiRes'), use = document.getElementById('apiUse'), ex = document.getElementById('apiExplain');
+            if (r.b === '500') {
+                res.textContent = '{\n  "status": 429,\n  "error": "Too many requests",\n  "message": "Rate limit exceeded"\n}';
+                use.innerHTML = '<div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-800"><i class="fa-solid fa-hand ml-1"></i> توقف البرنامج: تجاوز حدود الطلبات.</div>';
+                ex.innerHTML = '<span class="text-rose-700">رسالة خطأ!</span> أرسل البرنامج طلبات كثيرة جداً في وقت قصير، فرفض الخادم. <strong>الوصول عبر API لا يلغي القواعد</strong>: اتبع <strong>حدود الطلبات</strong> التي تحددها الخدمة.';
+                return;
+            }
+            if (r.c === 'XX') {
+                res.textContent = '{\n  "status": 404,\n  "error": "Country not found"\n}';
+                use.innerHTML = '<div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-800"><i class="fa-solid fa-triangle-exclamation ml-1"></i> يعرض البرنامج: «تأكد من رمز الدولة».</div>';
+                ex.innerHTML = 'أعاد الخادم <strong>رسالة خطأ</strong> بدلاً من البيانات، لأن رمز الدولة غير موجود. وفي الخطوة الثالثة <strong>يتعامل البرنامج مع الخطأ</strong> بحسب الحالة ولا يتوقف فجأة.';
+                return;
+            }
+            const rows = API_DEMO[r.ind][r.c];
+            res.textContent = '{\n  "country": "' + r.c + '",\n  "indicator": "' + API_DEMO[r.ind].name + '",\n  "data": [\n' + rows.map(x => `    { "year": ${x[0]}, "value": ${x[1]} }`).join(',\n') + '\n  ],\n  "source": "Demo Open Data Service",\n  "license": "CC BY 4.0 (attribution required)"\n}';
+            use.innerHTML = rows.map(x => `<div class="flex items-center gap-2 text-[11px] font-bold"><span class="w-10 font-mono">${x[0]}</span><div class="flex-1 h-3 rounded bg-slate-100 overflow-hidden"><div class="bar-fill h-3 bg-emerald-500" style="width:${x[1]}%"></div></div><span class="w-8 font-mono">${x[1]}%</span></div>`).join('') + `<span class="block text-[10px] text-slate-500 pt-1">المصدر: Demo Open Data Service (قيم توضيحية)</span>`;
+            ex.innerHTML = `نجح الطلب: أعاد <strong>الخادم</strong> البيانات بصيغة <strong>JSON</strong> (أزواج اسم/قيمة، و<span dir="ltr">"data"</span> مصفوفة من الكائنات)، ثم <strong>استخدمها البرنامج</strong> فرسم أعمدة ${API_NAMES[r.c]}. لاحظ أن الاستجابة تذكر <strong>الترخيص</strong>: الحصول على البيانات عبر API <strong>لا يلغي</strong> شرط الإشارة إلى المصدر.`;
+        }
+
+        // مختبر 4: ابنِ سطر المصدر
+        const CITE_PARTS = [
+            ['pub', 'الجهة الناشرة', 'البنك الدولي', 'تعرف من أين جاءت الأرقام ومن المسؤول عنها.'],
+            ['name', 'اسم مجموعة البيانات', 'World Bank Open Data — مؤشر نسبة الأفراد الذين يستخدمون الإنترنت (% من السكان)', 'يحدد بالضبط أي بيانات استخدمت.'],
+            ['date', 'تاريخ الوصول أو التحديث', 'تاريخ الوصول: 9 ديسمبر 2026', 'البيانات المفتوحة تُحدَّث، والتاريخ يوضح أي نسخة استخدمت.'],
+            ['url', 'رابط المصدر', 'data.worldbank.org', 'يسمح للآخرين بالوصول إلى البيانات نفسها مباشرة.']
+        ];
+        const citeOn = { pub: false, name: false, date: false, url: false };
+        function toggleCite(k) { citeOn[k] = !citeOn[k]; renderCite(); }
+        function renderCite() {
+            document.getElementById('citeBtns').innerHTML = CITE_PARTS.map(p => `<button onclick="toggleCite('${p[0]}')" class="${pill(citeOn[p[0]], 'amber')}"><i class="fa-solid ${citeOn[p[0]] ? 'fa-square-check' : 'fa-square'} ml-1"></i>${p[1]}</button>`).join('');
+            const on = CITE_PARTS.filter(p => citeOn[p[0]]);
+            document.getElementById('citeLine').innerHTML = on.length ? 'المصدر: ' + on.map(p => `<span ${p[0] === 'url' || p[0] === 'name' ? 'dir="auto"' : ''}>${p[2]}</span>`).join('، ') : '<span class="text-rose-600">(لا يوجد مصدر — رسم بياني بلا مصدر!)</span>';
+            document.getElementById('citeBar').style.width = (on.length / CITE_PARTS.length * 100) + '%';
+            const missing = CITE_PARTS.filter(p => !citeOn[p[0]]);
+            document.getElementById('citeExplain').innerHTML = missing.length === 0
+                ? '<span class="text-emerald-700"><i class="fa-solid fa-circle-check ml-1"></i> سطر مصدر مكتمل.</span> يستطيع القارئ الآن أن <strong>يعثر على البيانات ويقيّمها ويراجع التحليل</strong>. تذكّر: الإسناد لا يثبت الموثوقية وحده، لكنه يجعل التحقق ممكناً.'
+                : `<span class="text-amber-700"><i class="fa-solid fa-circle-exclamation ml-1"></i> ينقص: ${missing.map(p => p[1]).join('، ')}.</span> ` + missing.map(p => `<span class="block text-[11px] mt-1">• <strong>${p[1]}</strong>: ${p[3]}</span>`).join('');
+        }
+        // ===================== البطاقات =====================
+        const flashcards = [
+            { term: "البيانات المفتوحة", en: "Open Data", def: "بيانات متاحة للعموم ليستخدمها أي شخص، ولها ترخيص أو شروط واضحة تسمح بالوصول إليها وإعادة استخدامها وإعادة توزيعها. والإتاحة المجانية وحدها لا تجعلها مفتوحة.", tag: "bg-orange-100 text-beschool-orange", back: "bg-beschool-orange" },
+            { term: "الأمور الأربعة للفحص", en: "Source • Access • License • Fit", def: "عند استخدام بيانات مفتوحة تحقق من: المصدر وجودته، وطريقة الوصول، والترخيص أو شروط الاستخدام، ومدى مناسبة البيانات لسؤال التحليل.", tag: "bg-blue-100 text-blue-800", back: "bg-blue-900" },
+            { term: "World Bank Open Data", en: "بيانات البنك الدولي المفتوحة", def: "بوابة تنشر إحصاءات عن الاقتصاد والسكان والتعليم والصحة لدول العالم. تُستخدم للمقارنات الدولية إذا كانت التعريفات والفترات الزمنية مناسبة للسؤال.", tag: "bg-sky-100 text-sky-800", back: "bg-sky-900" },
+            { term: "UN Data", en: "بيانات الأمم المتحدة", def: "إحصاءات دولية تنشرها الأمم المتحدة والوكالات التابعة لها في موضوعات متعددة، مع ضرورة التحقق من مصدر المؤشر وتعريفه.", tag: "bg-emerald-100 text-emerald-800", back: "bg-emerald-900" },
+            { term: "Kaggle", en: "منصة كاجل", def: "منصة تُنظَّم عليها مسابقات لتحليل البيانات، وتُتاح فيها مجموعات بيانات متنوعة للعموم، وتُستخدم لدراسة التعلّم الآلي. يجب تقييم مصدر كل مجموعة وترخيصها.", tag: "bg-amber-100 text-amber-800", back: "bg-amber-900" },
+            { term: "واجهة برمجة التطبيقات", en: "API", def: "مجموعة قواعد تتيح لبرنامج أن يطلب بيانات أو وظائف من برنامج أو خدمة أخرى مباشرة، بدل تنفيذ الخطوات يدوياً في صفحة ويب، فيمكن تكرار الطلبات ومعالجة النتائج آلياً.", tag: "bg-purple-100 text-purple-800", back: "bg-purple-900" },
+            { term: "نقطة النهاية", en: "Endpoint", def: "عنوان (URL) أو مسار محدد في API يُرسَل إليه الطلب، ويستقبل نوعاً معيناً من الطلبات.", tag: "bg-purple-100 text-purple-800", back: "bg-purple-900" },
+            { term: "تسلسل الطلب والاستجابة", en: "Request → Response → Use", def: "1) يرسل العميل طلباً إلى نقطة نهاية. 2) يعالج الخادم الطلب ويعيد استجابة فيها بيانات أو رسالة خطأ بصيغة تحددها الخدمة. 3) يقرأ البرنامج الاستجابة ويستخدم البيانات أو يتعامل مع الخطأ.", tag: "bg-blue-100 text-blue-800", back: "bg-blue-900" },
+            { term: "JSON", en: "JavaScript Object Notation", def: "صيغة نصية شائعة لتمثيل البيانات المهيكلة باستخدام كائنات ومصفوفات وقيم (أزواج اسم/قيمة). تدعمها لغات وأدوات كثيرة، لكنها ليست الصيغة الوحيدة التي قد تستخدمها API.", tag: "bg-sky-100 text-sky-800", back: "bg-sky-900" },
+            { term: "شروط الاستخدام", en: "Terms of Use / License", def: "القواعد المحددة لكل مجموعة بيانات: ما يُسمح به عند الوصول وإعادة الاستخدام وإعادة التوزيع. تختلف من مجموعة إلى أخرى، ولا يلغيها الوصول عبر API.", tag: "bg-rose-100 text-rose-800", back: "bg-rose-900" },
+            { term: "الإشارة إلى المصدر", en: "Attribution / Citation", def: "ذكر معلومات المصدر بالطريقة التي يطلبها الترخيص أو معيار الاستشهاد: الجهة الناشرة، واسم المجموعة، والإصدار أو تاريخ التحديث أو الوصول، والرابط.", tag: "bg-amber-100 text-amber-800", back: "bg-amber-900" },
+            { term: "الإسناد والموثوقية", en: "Attribution ≠ Reliability", def: "ذكر المصدر وحده لا يثبت موثوقية البيانات، لكنه يساعد الآخرين على العثور عليها وتقييمها ومراجعة التحليل. وتبقى جودة البيانات والمنهج بحاجة إلى تقييم مستقل.", tag: "bg-slate-200 text-slate-700", back: "bg-beschool-navy" }
+        ];
+        function escHtml(s) { return String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function renderFlashcards() {
+            document.getElementById('flashcardsGrid').innerHTML = flashcards.map((c, i) => `
+                <div class="flashcard perspective-1000 h-44 cursor-pointer" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner relative w-full h-full transform-style-3d">
+                        <div class="backface-hidden absolute inset-0 bg-slate-50 rounded-2xl p-5 border border-beschool-border flex flex-col items-center justify-center text-center shadow-xs">
+                            <span class="text-[10px] font-black ${c.tag} px-2 py-0.5 rounded-full mb-2">المصطلح ${i + 1}</span>
+                            <h4 class="font-extrabold text-base text-beschool-navy">${c.term}<br><span class="text-xs font-mono text-beschool-muted">${c.en}</span></h4>
+                            <span class="text-[11px] text-beschool-muted mt-3"><i class="fa-solid fa-arrows-rotate ml-1"></i> انقر لرؤية التعريف</span>
+                        </div>
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 ${c.back} text-white rounded-2xl p-5 flex flex-col items-center justify-center text-center">
+                            <p class="text-xs leading-relaxed ${c.back === 'bg-beschool-orange' ? 'text-white' : 'text-slate-200'}">${escHtml(c.def)}</p>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        // ===================== صالة التدريب =====================
+        // (1) صح وخطأ
+        const tfItems = [
+            ['تنشر World Bank Open Data إحصاءات عن الاقتصاد والسكان والتعليم لدول العالم.', true, 'المثال المحلول (أ): وصف صحيح.'],
+            ['باستخدام API يمكن الحصول على البيانات اللازمة مباشرة دون المرور عبر متصفح.', true, 'المثال المحلول (ب): وصف صحيح لواجهة برمجة التطبيقات.'],
+            ['طالما أن البيانات مفتوحة، يمكن استخدامها بحرية دون التحقق من شروط الاستخدام.', false, 'المثال المحلول (جـ): تختلف الشروط لكل مجموعة، فيجب التحقق منها دائماً.'],
+            ['عند استخدام البيانات يُطلب ذكر المزوّد واسم البيانات وتاريخ الحصول عليها وعنوان URL كمصدر.', true, 'المثال المحلول (د): محتوى صحيح للإشارة إلى المصدر.'],
+            ['كل بيانات مجانية على الإنترنت تُعد بيانات مفتوحة.', false, 'الإتاحة العامة أو المجانية وحدها لا تجعل البيانات مفتوحة؛ يلزم ترخيص أو شروط تسمح بإعادة الاستخدام.'],
+            ['في استدعاء API، الخادم هو الذي يرسل الطلب والعميل هو الذي يعيد البيانات.', false, 'العكس: العميل يرسل الطلب، والخادم يعيد الاستجابة.'],
+            ['نقطة النهاية (Endpoint) هي العنوان أو المسار الذي يُرسَل إليه الطلب في API.', true, 'تعريف الكتاب لنقطة النهاية.'],
+            ['JSON هي الصيغة الوحيدة التي يمكن أن تستخدمها أي API.', false, 'JSON شائعة، لكنها ليست الصيغة الوحيدة؛ فالصيغة تحددها الخدمة.'],
+            ['قد تعيد API رسالة خطأ بدلاً من البيانات.', true, 'الاستجابة قد تحتوي على بيانات أو رسالة خطأ، ويتعامل البرنامج معها بحسب الحالة.'],
+            ['الوصول إلى البيانات عبر API يلغي شروط الاستخدام والترخيص.', false, 'لا يلغي الوصول عبر API شروط الاستخدام أو الترخيص.'],
+            ['تجنّب إرسال طلبات مفرطة في وقت قصير من التنبيهات المناسبة عند استخدام API.', true, 'تمارين 3(3): اتبع حدود الطلبات.'],
+            ['Kaggle منصة يديرها البنك الدولي لنشر إحصاءات الدول.', false, 'Kaggle منصة مسابقات لتحليل البيانات؛ أما إحصاءات الدول فهي World Bank Open Data.'],
+            ['UN Data توفر إحصاءات دولية تنشرها الأمم المتحدة والوكالات التابعة لها.', true, 'من جدول المزوّدين.'],
+            ['الإشارة إلى المصدر مطلوبة فقط للبيانات المنشورة مقابل رسوم.', false, 'تدرّب 2(3): الإشارة إلى المصدر مطلوبة للبيانات المفتوحة أيضاً.'],
+            ['ذكر المصدر وحده يثبت أن البيانات موثوقة.', false, 'الإسناد لا يثبت الموثوقية وحده، لكنه يسمح للآخرين بالعثور على البيانات وتقييمها.'],
+            ['الإشارة إلى المصدر تسمح للآخرين بالتحقق من التحليل.', true, 'تمارين 3(2) ب: وصف مناسب.'],
+            ['شروط الاستخدام متطابقة في كل مجموعات البيانات المفتوحة.', false, 'الترخيص والجودة والتعريفات تختلف من مجموعة إلى أخرى.'],
+            ['تساعد API على تكرار الطلبات ومعالجة النتائج آلياً ضمن حدود الخدمة.', true, 'نص الكتاب.'],
+            ['يجب تقييم مصدر كل مجموعة بيانات على Kaggle وترخيصها.', true, 'جدول المزوّدين: مجموعات Kaggle متنوعة المصادر.'],
+            ['من الأمور التي تُفحص قبل استخدام البيانات: مدى مناسبتها لسؤال التحليل.', true, 'الأمر الرابع من الأمور الأربعة.']
+        ];
+        let tfAns = new Array(tfItems.length).fill(null);
+        function resetTF() { tfAns = new Array(tfItems.length).fill(null); renderTF(); }
+        function pickTF(i, v) { if (tfAns[i] !== null) return; tfAns[i] = v; renderTF(); }
+        function renderTF() {
+            document.getElementById('tfList').innerHTML = tfItems.map((it, i) => {
+                const a = tfAns[i], done = a !== null, ok = a === it[1];
+                const b = (v, txt) => {
+                    let cls = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100';
+                    if (done && v === it[1]) cls = 'border-emerald-500 bg-emerald-600 text-white';
+                    else if (done && v === a) cls = 'border-rose-500 bg-rose-600 text-white';
+                    else if (done) cls = 'border-slate-200 bg-white text-slate-300';
+                    return `<button onclick="pickTF(${i},${v})" class="tf-btn w-10 h-9 rounded-lg border-2 font-black text-sm ${cls}">${txt}</button>`;
+                };
+                return `<div class="p-3 rounded-xl border-2 ${done ? (ok ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40') : 'border-slate-200 bg-slate-50'}">
+                    <div class="flex items-start gap-3"><div class="flex gap-1.5 shrink-0">${b(true, '✓')}${b(false, '✗')}</div><p class="flex-1 font-bold text-beschool-navy leading-relaxed pt-1.5">${i + 1}. ${it[0]}</p></div>
+                    ${done ? `<p class="mt-2 text-[11px] sm:text-xs font-bold ${ok ? 'text-emerald-800' : 'text-rose-800'}"><i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'} ml-1"></i>${ok ? 'إجابة صحيحة! ' : 'العبارة ' + (it[1] ? 'صحيحة' : 'خاطئة') + ' — '}${it[2]}</p>` : ''}
+                </div>`;
+            }).join('');
+            const n = tfAns.filter(x => x !== null).length, c = tfAns.filter((x, i) => x === tfItems[i][1]).length;
+            document.getElementById('tfScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${c} / ${n} من ${tfItems.length}`;
+        }
+
+        // (2) التوصيل
+        const matchItems = [
+            ['البيانات المفتوحة', 'بيانات متاحة للعموم بترخيص يسمح بإعادة الاستخدام والتوزيع'],
+            ['World Bank Open Data', 'إحصاءات الاقتصاد والسكان والتعليم لدول العالم'],
+            ['UN Data', 'إحصاءات دولية من الأمم المتحدة ووكالاتها'],
+            ['Kaggle', 'منصة مسابقات تحليل بيانات ومجموعات للتعلّم الآلي'],
+            ['API', 'قواعد تتيح لبرنامج أن يطلب بيانات من خدمة أخرى'],
+            ['نقطة النهاية', 'العنوان أو المسار الذي يُرسل إليه الطلب'],
+            ['JSON', 'صيغة نصية شائعة لأزواج الاسم/القيمة'],
+            ['الإشارة إلى المصدر', 'ذكر الجهة واسم البيانات والتاريخ والرابط']
+        ];
+        let matchOrder = [];
+        function renderMatch() {
+            matchOrder = shuffleIdx(matchItems.map((_, i) => i));
+            const letters = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
+            const opts = '<option value="">— اختر —</option>' + matchOrder.map((mi, k) => `<option value="${mi}">${letters[k]}) ${matchItems[mi][1]}</option>`).join('');
+            document.getElementById('matchList').innerHTML = matchItems.map((it, i) => `
+                <div id="mRow${i}" class="p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <strong class="sm:w-48 shrink-0 text-beschool-navy font-black">${i + 1}. ${it[0]}</strong>
+                    <select id="mSel${i}" class="flex-1 p-2 rounded-lg border-2 border-slate-200 bg-white text-xs font-bold text-slate-700 focus:border-beschool-orange focus:outline-none">${opts}</select>
+                    <span id="mMark${i}" class="w-5 text-center"></span>
+                    <span id="mFix${i}" class="text-[11px] font-bold text-emerald-800 sm:w-full block hidden"></span>
+                </div>`).join('');
+            document.getElementById('matchResult').innerHTML = '';
+        }
+        function checkMatch() {
+            let c = 0;
+            matchItems.forEach((it, i) => {
+                const v = document.getElementById('mSel' + i).value, ok = v !== '' && +v === i;
+                if (ok) c++;
+                document.getElementById('mRow' + i).className = 'p-2.5 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center gap-2 ' + (ok ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50');
+                document.getElementById('mMark' + i).innerHTML = ok ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : `<i class="fa-solid fa-circle-xmark text-rose-600" title="${it[1]}"></i>`;
+                const fx = document.getElementById('mFix' + i);
+                fx.innerText = ok ? '' : 'الإجابة الصحيحة: ' + it[1];
+                fx.classList.toggle('hidden', ok);
+            });
+            document.getElementById('matchResult').innerHTML = `<span class="${c === matchItems.length ? 'text-emerald-700' : 'text-beschool-orange'}">نتيجتك: ${c} / ${matchItems.length}${c === matchItems.length ? ' — ممتاز!' : ''}</span>`;
+        }
+
+        // (3) الإكمال
+        const fillBank = ['البيانات المفتوحة', 'World Bank Open Data', 'UN Data', 'Kaggle', 'API', 'نقطة النهاية', 'العميل', 'الخادم', 'JSON', 'شروط الاستخدام', 'الإشارة إلى المصدر', 'رسالة خطأ'];
+        const fillItems = [
+            ['البيانات المتاحة للعموم بترخيص يسمح بإعادة استخدامها وتوزيعها تسمى ____.', 'البيانات المفتوحة'],
+            ['بوابة تنشر إحصاءات عن الاقتصاد والسكان والتعليم لدول العالم هي ____.', 'World Bank Open Data'],
+            ['منصة تُنظَّم عليها مسابقات لتحليل البيانات هي ____.', 'Kaggle'],
+            ['مجموعة القواعد التي تتيح لبرنامج أن يطلب بيانات من خدمة أخرى تسمى ____.', 'API'],
+            ['العنوان أو المسار المحدد الذي يُرسَل إليه الطلب في API يسمى ____.', 'نقطة النهاية'],
+            ['في تسلسل API، يرسل ____ الطلب.', 'العميل'],
+            ['يعالج ____ الطلب ثم يعيد الاستجابة.', 'الخادم'],
+            ['صيغة نصية شائعة لتمثيل البيانات المهيكلة هي ____.', 'JSON'],
+            ['القواعد المحددة لكل مجموعة بيانات تسمى ____.', 'شروط الاستخدام'],
+            ['ذكر المزوّد واسم البيانات والتاريخ والرابط يسمى ____.', 'الإشارة إلى المصدر']
+        ];
+        const fillAns = new Array(fillItems.length).fill(null);
+        function pickFill(i, v) { if (!v) return; fillAns[i] = v; renderFill(); }
+        function renderFill() {
+            document.getElementById('fillList').innerHTML = fillItems.map((it, i) => {
+                const a = fillAns[i], done = a !== null, ok = a === it[1];
+                const sel = done
+                    ? `<span class="inline-block px-2 py-0.5 rounded-lg font-black ${ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white line-through'}">${a}</span>${ok ? '' : ` <span class="inline-block px-2 py-0.5 rounded-lg font-black bg-emerald-100 text-emerald-900">${it[1]}</span>`}`
+                    : `<select onchange="pickFill(${i}, this.value)" class="p-1 rounded-lg border-2 border-orange-300 bg-orange-50 text-xs font-black text-beschool-navy"><option value="">….. اختر …..</option>${fillBank.map(w => `<option>${w}</option>`).join('')}</select>`;
+                const parts = it[0].split('____');
+                return `<div class="p-3 rounded-xl border-2 ${done ? (ok ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40') : 'border-slate-200 bg-slate-50'} font-bold text-beschool-navy leading-loose">${i + 1}. ${parts[0]}${sel}${parts[1]}</div>`;
+            }).join('');
+            const n = fillAns.filter(x => x !== null).length, c = fillAns.filter((x, i) => x === fillItems[i][1]).length;
+            document.getElementById('fillScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${c} / ${n} من ${fillItems.length}`;
+        }
+
+        // (4) مقالي وفكر كمهندس
+        const essays = [
+            ['ما المقصود بالبيانات المفتوحة؟ ولماذا لا تُعد كل البيانات المجانية بيانات مفتوحة؟', 'البيانات المفتوحة بيانات متاحة للعموم ليستخدمها أي شخص، ولها ترخيص أو شروط واضحة تسمح بالوصول إليها وإعادة استخدامها وإعادة توزيعها. أما البيانات المجانية فقد تكون متاحة للقراءة فقط دون إذن بإعادة النشر أو الاستخدام، لذلك فالإتاحة المجانية وحدها لا تجعل البيانات مفتوحة.'],
+            ['اذكر الأمور الأربعة التي يجب التحقق منها عند استخدام بيانات مفتوحة، مع توضيح كل منها.', '1) المصدر وجودته: الجهة الناشرة، وطريقة الجمع، وتاريخ التحديث. 2) طريقة الوصول: تنزيل مباشر، أو API، أو أداة أخرى. 3) الترخيص أو شروط الاستخدام: ما المسموح، وما الإسناد المطلوب. 4) مدى مناسبة البيانات لسؤال التحليل: الحقول والسنوات والتعريفات. وتبقى جودة النتيجة معتمدة أيضاً على جودة البيانات والمنهج.'],
+            ['قارن بين المزوّدين الثلاثة (World Bank Open Data وUN Data وKaggle) من حيث الوصف والاستخدام.', 'World Bank Open Data: إحصاءات الاقتصاد والسكان والتعليم والصحة لدول العالم، للمقارنات الدولية إذا ناسبت التعريفات والفترات السؤال. UN Data: إحصاءات دولية تنشرها الأمم المتحدة ووكالاتها في موضوعات متعددة، مع التحقق من مصدر المؤشر وتعريفه. Kaggle: منصة مسابقات لتحليل البيانات تتاح فيها مجموعات متنوعة، لدراسة التعلّم الآلي وبحوثه، ويجب تقييم مصدر كل مجموعة وترخيصها.'],
+            ['عرّف واجهة برمجة التطبيقات (API)، واذكر ميزة استخدامها بدل التنزيل اليدوي من المتصفح.', 'API مجموعة قواعد تتيح لبرنامج أن يطلب بيانات أو وظائف من برنامج أو خدمة أخرى. ميزتها أن البرنامج يرسل الطلب مباشرة بدل تنفيذ الخطوات يدوياً في صفحة ويب، فيمكن تكرار الطلبات وتحديث البيانات ومعالجة النتائج آلياً، مع الالتزام بحدود الخدمة.'],
+            ['اشرح بالترتيب خطوات الحصول على البيانات عبر API كما في الشكل 5.3.1.', '1) يرسل العميل طلباً إلى نقطة نهاية (Endpoint)، وهي عنوان أو مسار محدد في API يستقبل نوعاً معيناً من الطلبات. 2) يعالج الخادم الطلب، ثم يعيد استجابة قد تحتوي على بيانات أو رسالة خطأ بصيغة تحددها الخدمة. 3) يقرأ البرنامج الاستجابة، ثم يستخدم البيانات أو يتعامل مع الخطأ بحسب الحالة.'],
+            ['ما JSON؟ وهل هي الصيغة الوحيدة التي تستخدمها واجهات برمجة التطبيقات؟', 'JSON (JavaScript Object Notation) صيغة نصية شائعة لتمثيل البيانات المهيكلة باستخدام كائنات ومصفوفات وقيم (أزواج اسم/قيمة)، وتدعمها لغات وأدوات كثيرة. لكنها ليست الصيغة الوحيدة؛ فصيغة الاستجابة تحددها الخدمة.'],
+            ['«حصلت على البيانات عبر API، إذن لا داعي لقراءة الشروط.» ناقش هذه العبارة.', 'العبارة خاطئة. الوصول عبر API لا يلغي شروط الاستخدام أو الترخيص. يجب اتباع حدود الطلبات (تجنّب الطلبات المفرطة في وقت قصير)، وسياسات الحفظ والنشر، والتحقق من نطاق إعادة الاستخدام المسموح للبيانات التي حصلنا عليها، ثم الإشارة إلى المصدر بالطريقة المطلوبة.'],
+            ['اشرح لماذا يجب على المحلل التحقق من شروط الاستخدام والإشارة إلى المصدر حتى عندما تكون البيانات مجانية ومفتوحة. [6 درجات]', 'حق الاستخدام: الشروط تحدد ما يُسمح به من وصول وإعادة استخدام وإعادة توزيع، وتختلف من مجموعة إلى أخرى. الموثوقية: ذكر الجهة واسم المجموعة وتاريخ التحديث يوضح أصل الأرقام وحداثتها فيمكن تقييمها، مع أن الإسناد وحده لا يثبت الموثوقية. التحقق: الرابط وبيانات المصدر تسمح للآخرين بالعثور على البيانات نفسها ومراجعة التحليل، فيصبح التحليل قابلاً للثقة.'],
+            ['ما العناصر التي قد يتضمنها الإسناد؟ وهل يكفي ذكر المصدر لإثبات أن البيانات موثوقة؟', 'قد يتضمن الإسناد: الجهة الناشرة، واسم مجموعة البيانات، والإصدار أو تاريخ التحديث أو الوصول، ورابط المصدر، وفق متطلبات الجهة ومعيار الاستشهاد. ولا يكفي ذكر المصدر لإثبات الموثوقية، لكنه يساعد الآخرين على العثور على البيانات وتقييمها ومراجعة التحليل، وتبقى جودة البيانات والمنهج بحاجة إلى تقييم مستقل.'],
+            ['فكّر كمهندس: تريد إظهار كيف تغيّر الوصول إلى الإنترنت في مصر خلال عشر سنوات مقارنة بدولتين مجاورتين. كيف تختار المصدر وطريقة الوصول؟', 'أبدأ من السؤال: أحتاج إلى الدولة والسنة ومعدل الوصول إلى الإنترنت. أفحص مصدرين مثل World Bank Open Data وUN Data: هل يحتويان على الحقول الثلاثة للدول الثلاث، وما آخر سنة متاحة، وإلى أي سنة تمتد البيانات، وهل التعريف واحد، وهل تسمح الشروط بإعادة نشر الرسم. خطر المصدر الخاطئ: أرقام قديمة أو بتعريف مختلف تجعل المقارنة مضللة. أختار World Bank Open Data وأنزّل الملف من المتصفح لأنه طلب لمرة واحدة، ثم أكتب سطر المصدر كاملاً.'],
+            ['طبّق ما تعلمته: تطبيق طقس يعرض توقعات اليوم من خدمة عامة. صف الطلب والاستجابة بين التطبيق والخادم.', 'يرسل التطبيق (العميل) طلباً إلى نقطة نهاية في API خدمة الطقس يحدد فيه الموقع واليوم. يعالج الخادم الطلب ويعيد استجابة فيها بيانات التوقعات (الحرارة، الحالة، احتمال المطر) بصيغة محتملة مثل JSON، أو رسالة خطأ إذا كان الطلب غير صحيح. يقرأ التطبيق الاستجابة ويعرضها. والصيغة تعتمد على الخدمة، ويجب الالتزام بشروطها وحدود طلباتها.'],
+            ['فكّر وتحدَّ نفسك: يُسمح لك بسطر مصدر واحد فقط لرسم بياني من بيانات البنك الدولي نزّلتها اليوم. اكتبه، وما العنصر الذي لن تحذفه أبداً؟', 'السطر: «المصدر: البنك الدولي — World Bank Open Data، [اسم المؤشر]، تاريخ الوصول: [تاريخ اليوم]، [الرابط]». العنصر الذي لن أحذفه: الجهة الناشرة واسم المجموعة، لأن القارئ من دونهما لا يعرف من أين جاءت الأرقام ولا يستطيع البحث عنها. ويليهما تاريخ الوصول، لأن البيانات تُحدَّث فتتغير أرقامها.']
+        ];
+        function renderEssays() {
+            document.getElementById('essayAccordion').innerHTML = essays.map((e, i) => `
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="p-3.5 bg-slate-50 space-y-2">
+                        <p class="font-bold text-beschool-navy leading-relaxed">${i + 1}. ${e[0]}</p>
+                        <button onclick="toggleEssay(${i})" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-black hover:bg-emerald-50"><i id="essayIcon_${i}" class="fa-solid fa-eye ml-1"></i> <span id="essayLbl_${i}">اكشف نموذج الإجابة</span></button>
+                    </div>
+                    <div id="essayBody_${i}" class="hidden p-3.5 bg-emerald-50 border-t border-emerald-200 text-emerald-900 font-bold leading-relaxed">${e[1]}</div>
+                </div>`).join('');
+        }
+        function toggleEssay(i) {
+            const b = document.getElementById('essayBody_' + i);
+            b.classList.toggle('hidden');
+            const open = !b.classList.contains('hidden');
+            document.getElementById('essayLbl_' + i).innerText = open ? 'إخفاء الإجابة' : 'اكشف نموذج الإجابة';
+            document.getElementById('essayIcon_' + i).className = 'fa-solid ' + (open ? 'fa-eye-slash' : 'fa-eye') + ' ml-1';
+        }
+
+        // ===================== الملخص: نسخ واستماع =====================
+        function copySummaryTextL53() {
+            const summaryString = `
+ملخص الدرس 5-3: البيانات المفتوحة وواجهات برمجة التطبيقات
+منصة be;school مدرسة البرمجة
+1. البيانات المفتوحة: متاحة للعموم ولها ترخيص أو شروط تسمح بالوصول وإعادة الاستخدام وإعادة التوزيع. المجانية وحدها لا تعني أنها مفتوحة.
+2. افحص أربعة أمور: المصدر وجودته، وطريقة الوصول، والترخيص أو شروط الاستخدام، ومدى المناسبة لسؤال التحليل.
+3. المزوّدون: World Bank Open Data (إحصاءات الدول: اقتصاد وسكان وتعليم وصحة، للمقارنات الدولية)، UN Data (إحصاءات الأمم المتحدة ووكالاتها، تحقق من مصدر المؤشر وتعريفه)، Kaggle (مسابقات تحليل بيانات ومجموعات متنوعة للتعلّم الآلي، قيّم مصدر كل مجموعة وترخيصها).
+4. طرق الوصول: تنزيل مباشر، أو API، أو أدوات أخرى يوفرها المصدر.
+5. API: قواعد تتيح لبرنامج أن يطلب بيانات أو وظائف من خدمة أخرى، فيمكن تكرار الطلبات ومعالجتها آلياً ضمن حدود الخدمة.
+6. التسلسل: العميل يرسل طلباً إلى نقطة نهاية ← الخادم يعالج ويعيد بيانات أو رسالة خطأ ← البرنامج يستخدم البيانات أو يتعامل مع الخطأ.
+7. JSON: صيغة نصية شائعة (كائنات، مصفوفات، اسم/قيمة)، لكنها ليست الصيغة الوحيدة.
+8. الوصول عبر API لا يلغي الترخيص: اتبع حدود الطلبات وسياسات الحفظ والنشر.
+9. الإسناد: الجهة الناشرة، واسم المجموعة، والإصدار أو تاريخ التحديث أو الوصول، والرابط. الإسناد لا يثبت الموثوقية وحده لكنه يسمح بالتحقق.
+            `.trim();
+            const temp = document.createElement('textarea');
+            temp.value = summaryString;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            const label = document.getElementById('copyBtnLabel53');
+            label.innerText = "تم النسخ بنجاح!";
+            setTimeout(() => { label.innerText = "نسخ الملخص"; }, 2000);
+        }
+        let isTTSActive53 = false;
+        let preferredVoiceL53 = null;
+        function detectEgyptianVoiceL53() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            preferredVoiceL53 = voices.find(v => v.lang === 'ar-EG' || v.lang.includes('ar_EG') || v.name.includes('Egypt') || v.name.includes('Egyptian'))
+                || voices.find(v => v.lang.startsWith('ar')) || null;
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = detectEgyptianVoiceL53;
+            detectEgyptianVoiceL53();
+        }
+        function resetTTSUI53() {
+            isTTSActive53 = false;
+            document.getElementById('ttsIcon53').className = "fa-solid fa-volume-high";
+            document.getElementById('ttsLabel53').innerText = "استمع إلى الملخص صوتياً";
+        }
+        function readSummaryAloudL53() {
+            if (!('speechSynthesis' in window)) return;
+            if (isTTSActive53) { window.speechSynthesis.cancel(); resetTTSUI53(); return; }
+            window.speechSynthesis.cancel();
+            const speechContent = "ملخص الدرس الثالث من الفصل الخامس: البيانات المفتوحة وواجهات برمجة التطبيقات، من منصة بي سكول مدرسة البرمجة. " +
+                "أولاً: البيانات المفتوحة متاحة للعموم، ولها ترخيص أو شروط تسمح بالوصول إليها وإعادة استخدامها وإعادة توزيعها. والبيانات المجانية ليست مفتوحة بالضرورة. " +
+                "ثانياً: قبل الاستخدام تحقق من أربعة أمور: المصدر وجودته، وطريقة الوصول، والترخيص، ومدى مناسبة البيانات لسؤالك. " +
+                "ثالثاً: من المزودين المهمين: بيانات البنك الدولي المفتوحة لإحصاءات الدول، وبيانات الأمم المتحدة لإحصاءات الأمم المتحدة ووكالاتها، ومنصة كاجل لمسابقات تحليل البيانات ومجموعات التعلم الآلي. " +
+                "رابعاً: واجهة برمجة التطبيقات مجموعة قواعد تسمح لبرنامج أن يطلب بيانات من خدمة أخرى. يرسل العميل طلباً إلى نقطة النهاية، ثم يعيد الخادم البيانات أو رسالة خطأ، ثم يستخدم البرنامج البيانات. " +
+                "خامساً: جيسون صيغة نصية شائعة لتمثيل البيانات، لكنها ليست الصيغة الوحيدة. " +
+                "سادساً: الوصول عبر واجهة برمجة التطبيقات لا يلغي شروط الاستخدام. اقرأ الشروط، وأشر إلى المصدر: الجهة الناشرة، واسم البيانات، والتاريخ، والرابط. " +
+                "والخلاصة: البيانات المفتوحة مفيدة، لكنها تخضع لقواعد.";
+            const utter = new SpeechSynthesisUtterance(speechContent);
+            utter.lang = 'ar-EG'; utter.rate = 1.18; utter.pitch = 1.05;
+            if (!preferredVoiceL53) detectEgyptianVoiceL53();
+            if (preferredVoiceL53) utter.voice = preferredVoiceL53;
+            utter.onend = resetTTSUI53; utter.onerror = resetTTSUI53;
+            window.speechSynthesis.speak(utter);
+            isTTSActive53 = true;
+            document.getElementById('ttsIcon53').className = "fa-solid fa-pause text-beschool-orange";
+            document.getElementById('ttsLabel53').innerText = "إيقاف الاستماع";
+        }
+        // بنك الـ 50 سؤالاً المشتقة من كتاب الوزارة (الدرس 5-3) — مع تفسير لكل اختيار
+        const quizRaw = [
+            ["مفهوم أساسي", "البيانات المتاحة للعموم ولها ترخيص أو شروط تسمح بالوصول إليها وإعادة استخدامها وإعادة توزيعها تسمى:", ["البيانات الخام", "البيانات المدفوعة", "البيانات المكررة", "البيانات المفتوحة"], 3,
+                ["البيانات الخام بيانات قبل التنظيف، وليست مفهوم الدرس.", "عكس المفهوم.", "من الدرس السابق (السجلات المكررة).", "تعريف الكتاب للبيانات المفتوحة."]],
+            ["فخ امتحان", "أي العبارات التالية صحيحة؟", ["كل بيانات مجانية هي بيانات مفتوحة", "البيانات المفتوحة لا تحتاج إلى ترخيص", "الإتاحة المجانية وحدها لا تجعل البيانات مفتوحة", "البيانات المفتوحة يجب أن تكون مدفوعة"], 2,
+                ["المجانية لا تكفي؛ يلزم ترخيص يسمح بإعادة الاستخدام.", "الانفتاح يتطلب ترخيصاً أو شروطاً واضحة.", "نص الكتاب.", "بلا معنى."]],
+            ["مفهوم أساسي", "أي مما يلي ليس من الأمور الأربعة التي يجب التحقق منها عند استخدام بيانات مفتوحة؟", ["المصدر وجودته", "الترخيص أو شروط الاستخدام", "مدى مناسبة البيانات للسؤال", "عدد زوار الموقع الذي نشرها"], 3,
+                ["من الأمور الأربعة.", "من الأمور الأربعة.", "من الأمور الأربعة.", "ليس من الأمور الأربعة، وشهرة الموقع لا تثبت جودة البيانات."]],
+            ["فهم وتطبيق", "عند اختيار مصدر بيانات مفتوحة يجب أن تفحص:", ["الجهة الناشرة وتاريخ التحديث وطريقة الجمع والترخيص", "لون صفحة الموقع وتصميمه", "حجم الملف فقط", "عدد الأعمدة فقط"], 0,
+                ["نص الكتاب.", "لا علاقة له بالجودة.", "ليس المعيار.", "ليس المعيار."]],
+            ["فهم وتطبيق", "من الذي قد ينشر بيانات مفتوحة؟", ["الجهات الحكومية فقط", "الشركات فقط", "الجهات الحكومية والمنظمات والباحثون والشركات", "الطلاب فقط"], 2,
+                ["ليست وحدها.", "ليست وحدها.", "نص الكتاب.", "ليس كذلك."]],
+            ["فخ امتحان", "ما العلاقة بين خطوات الفحص الأربع وجودة نتيجة التحليل؟", ["الخطوات تضمن نتيجة صحيحة دائماً", "تساعد على الاستخدام المسؤول، لكن الجودة تعتمد أيضاً على جودة البيانات والمنهج", "لا علاقة بينهما", "الخطوات تغني عن تنظيف البيانات"], 1,
+                ["لا شيء يضمن النتيجة وحده.", "نص الكتاب.", "توجد علاقة.", "التنظيف ما زال ضرورياً."]],
+            ["مفهوم أساسي", "بوابة تنشر إحصاءات عن الاقتصاد والسكان والتعليم والصحة لدول العالم هي:", ["Kaggle", "UN Data", "World Bank Open Data", "JSON"], 2,
+                ["منصة مسابقات.", "إحصاءات الأمم المتحدة ووكالاتها.", "من جدول المزوّدين.", "صيغة بيانات."]],
+            ["مفهوم أساسي", "مزوّد يقدم إحصاءات دولية تنشرها الأمم المتحدة والوكالات التابعة لها:", ["UN Data", "World Bank Open Data", "Kaggle", "Endpoint"], 0,
+                ["من جدول المزوّدين.", "تابعة للبنك الدولي.", "منصة مسابقات.", "نقطة نهاية في API."]],
+            ["مفهوم أساسي", "منصة تُنظَّم عليها مسابقات لتحليل البيانات وتتاح فيها مجموعات بيانات متنوعة:", ["UN Data", "World Bank Open Data", "API", "Kaggle"], 3,
+                ["إحصاءات أممية.", "إحصاءات الدول.", "قواعد برمجية.", "من جدول المزوّدين."]],
+            ["سؤال تطبيقي", "تريد مقارنة الناتج المحلي الإجمالي بين الدول. المزوّد الأنسب:", ["Kaggle", "لا يوجد مزوّد مناسب", "UN Data", "World Bank Open Data"], 3,
+                ["مجموعات متنوعة للتعلّم الآلي، وليس الأنسب لإحصاءات الدول.", "يوجد مزوّد مناسب.", "قد يحتوي مؤشرات دولية، لكن الأنسب حسب الكتاب هو البنك الدولي.", "تدرّب 2(2) — الغرض 1."]],
+            ["سؤال تطبيقي", "تريد مجموعات بيانات من مجالات متنوعة لدراسة التعلّم الآلي. المزوّد الأنسب:", ["World Bank Open Data", "UN Data", "Kaggle", "نقطة النهاية"], 2,
+                ["إحصاءات الدول.", "إحصاءات أممية.", "تدرّب 2(2) — الغرض 2.", "ليست مزوّداً."]],
+            ["فهم وتطبيق", "ما الذي يجب فعله عند استخدام مجموعة بيانات من Kaggle؟", ["استخدامها مباشرة لأن المنصة مشهورة", "تقييم مصدر المجموعة وترخيصها", "حذف اسم المنصة من التقرير", "تحويلها إلى صيغة JSON فقط"], 1,
+                ["الشهرة لا تضمن جودة كل مجموعة.", "نص الكتاب في جدول المزوّدين.", "يجب الإشارة إلى المصدر.", "ليس المطلوب."]],
+            ["فهم وتطبيق", "متى تصلح World Bank Open Data للمقارنات الدولية؟", ["دائماً ومن دون شروط", "إذا كانت التعريفات والفترات الزمنية مناسبة للسؤال", "إذا كانت البيانات بصيغة JSON فقط", "إذا كانت الدول متجاورة فقط"], 1,
+                ["الكتاب يضع شرطاً.", "نص الجدول.", "الصيغة ليست الشرط.", "ليس الشرط."]],
+            ["فهم وتطبيق", "عند استخدام مؤشر من UN Data يجب الانتباه إلى:", ["مصدر المؤشر وتعريفه", "لون الرسم البياني", "عدد الدول الأعضاء فقط", "سرعة الإنترنت لديك"], 0,
+                ["نص الجدول.", "لا علاقة.", "ليس المطلوب.", "لا علاقة."]],
+            ["مفهوم أساسي", "أي مما يلي من طرق الوصول إلى البيانات المفتوحة؟", ["التنزيل المباشر", "عبر API", "بأدوات أخرى يوفرها المصدر", "جميع ما سبق"], 3,
+                ["صحيح لكنه ليس الوحيد.", "صحيح لكنه ليس الوحيد.", "صحيح لكنه ليس الوحيد.", "الكتاب: قد يكون الوصول بالتنزيل أو عبر API أو بأدوات أخرى."]],
+            ["مفهوم أساسي", "مجموعة القواعد التي تتيح لبرنامج أن يطلب بيانات أو وظائف من برنامج أو خدمة أخرى تسمى:", ["JSON", "Kaggle", "واجهة برمجة التطبيقات (API)", "الترخيص"], 2,
+                ["صيغة بيانات.", "منصة.", "تعريف الكتاب.", "شروط الاستخدام."]],
+            ["فهم وتطبيق", "ما ميزة إرسال الطلب مباشرة إلى API بدل الخطوات اليدوية في صفحة ويب؟", ["تكرار الطلبات ومعالجة النتائج آلياً ضمن حدود الخدمة", "إلغاء شروط الاستخدام", "الحصول على بيانات مدفوعة مجاناً", "عدم الحاجة إلى الإنترنت"], 0,
+                ["نص الكتاب.", "لا يلغيها.", "ليس كذلك.", "API تعمل عبر الشبكة."]],
+            ["مفهوم أساسي", "العنوان أو المسار المحدد في API الذي يُرسَل إليه الطلب يسمى:", ["الخادم", "العميل", "JSON", "نقطة النهاية (Endpoint)"], 3,
+                ["الخادم يعالج الطلب.", "العميل يرسل الطلب.", "صيغة البيانات.", "تعريف الكتاب."]],
+            ["مفهوم أساسي", "في الحصول على البيانات عبر API، من الذي يرسل الطلب؟", ["الخادم", "الترخيص", "نقطة النهاية", "العميل"], 3,
+                ["الخادم يعيد الاستجابة.", "لا علاقة.", "نقطة النهاية هي مكان الطلب.", "الخطوة 1: يرسل العميل طلباً إلى نقطة نهاية."]],
+            ["مفهوم أساسي", "في الحصول على البيانات عبر API، من الذي يعالج الطلب ويعيد الاستجابة؟", ["العميل", "المستخدم يدوياً", "الخادم", "المتصفح دائماً"], 2,
+                ["العميل يرسل.", "ليس في هذا النموذج.", "الخطوة 2.", "ليس بالضرورة متصفحاً."]],
+            ["فهم وتطبيق", "ماذا قد تحتوي استجابة الخادم في API؟", ["بيانات فقط دائماً", "بيانات أو رسالة خطأ بصيغة تحددها الخدمة", "رسالة خطأ فقط دائماً", "لا شيء"], 1,
+                ["قد تحتوي رسالة خطأ.", "نص الكتاب.", "قد تحتوي بيانات.", "تعيد استجابة."]],
+            ["فهم وتطبيق", "ماذا يفعل البرنامج في الخطوة الثالثة من تسلسل API؟", ["يرسل الطلب", "يحذف الاستجابة", "يقرأ الاستجابة ثم يستخدم البيانات أو يتعامل مع الخطأ", "يغيّر شروط الاستخدام"], 2,
+                ["هذه الخطوة الأولى.", "لا.", "نص الكتاب.", "لا يستطيع."]],
+            ["فخ امتحان", "اختر الخيار الذي يصف تسلسل الحصول على البيانات عبر API بأكبر قدر من الدقة:", ["يرسل العميل طلباً إلى الخادم، ويعيد الخادم البيانات بصيغة مثل JSON", "يستمر الخادم من جانب واحد في إرسال البيانات إلى العميل", "يتبادل العملاء البيانات مباشرة مع بعضهم", "الخادم يخزّن البيانات فقط ولا يمكن للعملاء استرجاعها"], 0,
+                ["تدرّب 2(1) — الإجابة (أ).", "الخادم يستجيب لطلب.", "لا يوجد خادم في هذا الوصف.", "يمكن استرجاعها بالطلب."]],
+            ["سؤال تطبيقي", "تطبيق طقس يعرض توقعات اليوم من خدمة عامة. التطبيق في هذا الموقف هو:", ["الخادم", "العميل", "نقطة النهاية", "الترخيص"], 1,
+                ["الخادم هو خدمة الطقس.", "التطبيق يرسل الطلب فهو العميل.", "نقطة النهاية عنوان في API.", "لا علاقة."]],
+            ["سؤال تطبيقي", "أرسل برنامج طلباً برمز دولة غير موجود، فعادت الاستجابة «Country not found». ماذا يفعل البرنامج؟", ["يتعامل مع الخطأ بحسب الحالة", "يعرض الرسالة كأنها بيانات", "يتجاهل الأمر ويرسم رسماً فارغاً دون تنبيه", "يلغي شروط الاستخدام"], 0,
+                ["الخطوة 3: يستخدم البيانات أو يتعامل مع الخطأ.", "الرسالة ليست بيانات.", "التعامل الصحيح هو معالجة الخطأ.", "لا علاقة."]],
+            ["فهم وتطبيق", "مدى حداثة البيانات التي توفرها API يعتمد على:", ["سرعة جهازك", "الخدمة نفسها", "صيغة JSON", "عدد الطلبات"], 1,
+                ["لا.", "الكتاب: مدى حداثة البيانات يعتمد على الخدمة.", "الصيغة لا تحدد الحداثة.", "لا."]],
+            ["مفهوم أساسي", "صيغة نصية شائعة لتمثيل البيانات المهيكلة باستخدام كائنات ومصفوفات وقيم:", ["API", "URL", "Endpoint", "JSON"], 3,
+                ["قواعد تفاعل البرامج.", "عنوان.", "نقطة نهاية.", "تعريف الكتاب."]],
+            ["مفهوم أساسي", "ماذا يعني الاختصار JSON؟", ["Java Source Object Network", "JavaScript Online Number", "Joint Server Online Network", "JavaScript Object Notation"], 3,
+                ["ليس الاختصار الصحيح.", "ليس الاختصار الصحيح.", "ليس الاختصار الصحيح.", "نص الكتاب."]],
+            ["فخ امتحان", "أي العبارات عن JSON صحيحة؟", ["هي الصيغة الوحيدة التي تستخدمها أي API", "صيغة صور", "صيغة شائعة تدعمها لغات وأدوات كثيرة، لكنها ليست الصيغة الوحيدة", "لا تدعمها لغات البرمجة"], 2,
+                ["الكتاب: ليست الوحيدة.", "صيغة نصية.", "نص الكتاب.", "تدعمها لغات كثيرة."]],
+            ["فهم وتطبيق", "في JSON يُكتب <span dir='ltr'>\"year\": 2024</span>. هذا مثال على:", ["زوج اسم/قيمة", "رسالة خطأ", "نقطة نهاية", "ترخيص"], 0,
+                ["\"year\" اسم و2024 قيمته (مصطلحات أساسية: بيانات الاسم/القيمة).", "ليس خطأ.", "ليس عنواناً.", "لا."]],
+            ["سؤال تطبيقي", "اذكر صيغة بيانات محتملة لاستجابة تطبيق الطقس، مع التنبيه الصحيح:", ["JSON، مع أن الصيغة تعتمد على الخدمة", "JSON دائماً ولا يوجد غيرها", "صورة PNG دائماً", "لا تعيد الخدمة أي صيغة"], 0,
+                ["طبّق ما تعلمته: الصيغة تعتمد على الخدمة.", "ليست الوحيدة.", "ليس ذلك.", "تعيد استجابة."]],
+            ["فخ امتحان", "أي العبارات التالية صحيحة عن الوصول عبر API؟", ["يلغي شروط الاستخدام", "يجعل كل البيانات مفتوحة", "لا يلغي شروط الاستخدام أو الترخيص", "لا يحتاج إلى إشارة إلى المصدر"], 2,
+                ["الكتاب: لا يلغيها.", "ليس كذلك.", "نص الكتاب.", "يحتاج إلى إشارة."]],
+            ["فخ امتحان", "اختر الخيار الذي لا يُعد نقطة تنبيه مناسبة عند استخدام API:", ["استخدمها وفق شروط الاستخدام التي يحددها المزوّد", "تجنّب إرسال طلبات مفرطة في وقت قصير", "تحقق مسبقاً من نطاق الاستخدام المسموح للبيانات", "بسبب طريقة عملها يمكن استخدامها دون التحقق من الشروط"], 3,
+                ["تنبيه مناسب.", "تنبيه مناسب.", "تنبيه مناسب.", "تمارين 3(3) — الإجابة (د)."]],
+            ["سؤال تطبيقي", "برنامج أرسل 500 طلب خلال دقيقة واحدة فرفض الخادم الطلبات. ما القاعدة التي خالفها؟", ["حدود الطلبات التي تحددها الخدمة", "قاعدة صيغة JSON", "قاعدة نقطة النهاية", "قاعدة التعلّم الآلي"], 0,
+                ["الكتاب: اتبع حدود الطلبات.", "لا علاقة.", "لا علاقة.", "لا علاقة."]],
+            ["مفهوم أساسي", "القواعد المحددة لكل مجموعة بيانات، والتي تحدد ما يُسمح به عند الوصول وإعادة الاستخدام وإعادة التوزيع، تسمى:", ["نقطة النهاية", "شروط الاستخدام (الترخيص)", "JSON", "التسلسل"], 1,
+                ["عنوان في API.", "مصطلحات أساسية: شروط الاستخدام.", "صيغة.", "لا."]],
+            ["فهم وتطبيق", "متى يجب قراءة شروط الاستخدام الخاصة بمجموعة البيانات؟", ["بعد نشر التقرير", "قبل الاستخدام", "لا داعي لقراءتها إذا كانت مفتوحة", "فقط إذا كانت مدفوعة"], 1,
+                ["متأخر جداً.", "نص الكتاب.", "خطأ شائع.", "مطلوبة للمفتوحة أيضاً."]],
+            ["فخ امتحان", "اختر الخيار الذي يصف استخدام البيانات المفتوحة بأكبر قدر من الدقة:", ["تُستخدم بحرية دون التحقق من الشروط", "الإشارة إلى المصدر مطلوبة فقط للبيانات المدفوعة", "حتى مع البيانات المفتوحة يُطلب ذكر المزوّد واسم البيانات وتاريخ الحصول عليها وعنوان URL", "البيانات من API لا تحتاج إلى اتباع الشروط"], 2,
+                ["يجب التحقق.", "مطلوبة للمفتوحة أيضاً.", "تدرّب 2(3) — الإجابة (جـ).", "API لا يلغي الشروط."]],
+            ["مفهوم أساسي", "ذكر معلومات المصدر بالطريقة التي يطلبها الترخيص أو معيار الاستشهاد يسمى:", ["التعويض", "الإشارة إلى المصدر (الإسناد)", "التجميع", "نقطة النهاية"], 1,
+                ["من الدرس السابق.", "تدرّب 1(4).", "من الدرس السابق.", "لا."]],
+            ["فهم وتطبيق", "أي مما يلي قد يتضمنه الإسناد؟", ["كلمة مرور المستخدم", "رقم هاتف المحلل", "الجهة الناشرة واسم المجموعة وتاريخ الوصول والرابط", "لون الرسم البياني"], 2,
+                ["لا.", "لا.", "نص الكتاب.", "لا."]],
+            ["فخ امتحان", "هل يثبت ذكر المصدر وحده أن البيانات موثوقة؟", ["نعم دائماً", "لا، ولا فائدة منه", "نعم إذا كان المصدر حكومياً", "لا، لكنه يساعد الآخرين على العثور على البيانات وتقييمها ومراجعة التحليل"], 3,
+                ["الكتاب: لا يثبت وحده.", "له فائدة كبيرة.", "يبقى التقييم المستقل لازماً.", "نص الكتاب."]],
+            ["فخ امتحان", "اختر الخيار الذي لا يُعد وصفاً مناسباً للإشارة إلى المصدر:", ["الإشارة إلى المصدر لا تثبت وحدها الموثوقية، لكنها تتيح للآخرين العثور على البيانات", "الإشارة إلى المصدر مهمة للسماح للآخرين بالتحقق", "تشمل المزوّد واسم البيانات وتاريخ الحصول عليها وعنوان URL", "عند استخدام البيانات المفتوحة لا حاجة للإشارة إلى المصدر"], 3,
+                ["وصف مناسب.", "وصف مناسب.", "وصف مناسب.", "تمارين 3(2) — الإجابة (د)."]],
+            ["فهم وتطبيق", "لماذا نذكر تاريخ الوصول أو التحديث في سطر المصدر؟", ["لأن البيانات قد تُحدَّث فتتغير أرقامها", "لأنه يثبت أن البيانات صحيحة", "لأنه يلغي شروط الاستخدام", "لا فائدة منه"], 0,
+                ["يوضح أي نسخة من البيانات استُخدمت.", "لا يثبت الصحة.", "لا.", "له فائدة."]],
+            ["سؤال تطبيقي", "رسم بياني على الإنترنت بلا أي مصدر. ما أهم ما ينقصه ليصبح قابلاً للتحقق؟", ["ألوان أكثر", "سطر المصدر (الجهة، الاسم، التاريخ، الرابط)", "عنوان أطول", "عدد أكبر من الأعمدة"], 1,
+                ["لا يفيد التحقق.", "فكّر وتحدَّ نفسك: السطر الذي يغيّر الثقة.", "لا.", "لا."]],
+            ["سؤال تطبيقي", "تريد إعادة نشر رسم بياني في تقرير عام من مجموعة بيانات مفتوحة. ماذا تفعل أولاً؟", ["تنشره مباشرة", "تتحقق من أن شروط الاستخدام تسمح بإعادة النشر", "تحذف اسم المصدر", "تغيّر الأرقام قليلاً"], 1,
+                ["قد يخالف الشروط.", "فكّر كمهندس: هل تسمح الشروط بإعادة نشر رسم في تقرير عام؟", "مخالف للإسناد.", "غير أمين."]],
+            ["سؤال تطبيقي", "لمشروع عن الوصول إلى الإنترنت في مصر مقارنة بدولتين مجاورتين، ما نقطة البداية الصحيحة؟", ["أول مجموعة بيانات تجدها", "تحديد الحقول المطلوبة: الدولة والسنة ومعدل الوصول إلى الإنترنت", "اختيار أجمل موقع", "كتابة النتيجة ثم البحث عن بيانات تؤيدها"], 1,
+                ["الكتاب يرفض هذا الخيار.", "هل تواجه صعوبة؟ ابدأ من السؤال لا من المصدر.", "ليس معياراً.", "منهج خاطئ."]],
+            ["فهم وتطبيق", "ما خطر اختيار مصدر خاطئ في مقارنة الدول؟", ["أرقام قديمة أو بتعريف مختلف تجعل المقارنة مضللة", "لا يوجد خطر", "يصبح الملف أكبر", "تتغير صيغة JSON"], 0,
+                ["فكّر كمهندس: حلّل المناسبة والقواعد.", "يوجد خطر.", "ليس الخطر الحقيقي.", "لا علاقة."]],
+            ["سؤال تطبيقي", "تحتاج إلى ملف بيانات مرة واحدة لمشروع مدرسي. طريقة الوصول الأنسب غالباً:", ["التنزيل من المتصفح", "كتابة برنامج يرسل آلاف الطلبات", "نسخ الأرقام من صور", "لا توجد طريقة"], 0,
+                ["مناسب لطلب واحد؛ وAPI أنسب للطلبات المتكررة أو التحديث الآلي.", "مخالف لحدود الطلبات وغير ضروري.", "غير دقيق.", "توجد طرق."]],
+            ["سؤال تطبيقي", "تطبيق يحتاج إلى تحديث أسعار العملات كل ساعة تلقائياً. طريقة الوصول الأنسب:", ["تنزيل يدوي كل ساعة", "API", "كتابة الأرقام من الذاكرة", "صورة شاشة"], 1,
+                ["مرهق وغير آلي.", "تسمح بتكرار الطلبات ومعالجة النتائج آلياً ضمن حدود الخدمة.", "غير موثوق.", "غير عملي."]],
+            ["فهم وتطبيق", "لماذا يساعد الإسناد على جعل التحليل جديراً بالثقة؟", ["لأنه يغيّر الأرقام لتصبح أدق", "لأنه يلغي الحاجة إلى تقييم البيانات", "لأنه يجعل البيانات مدفوعة", "لأنه يسمح للآخرين بالعثور على البيانات نفسها ومراجعة التحليل"], 3,
+                ["الإسناد لا يغيّر البيانات.", "التقييم المستقل يبقى لازماً.", "لا علاقة.", "الفكرة الرئيسة: حتى يمكن الوثوق بتحليلك والتحقق منه."]],
+            ["ختام الدرس 5-3", "ما الفكرة الرئيسة للدرس؟", ["البيانات المفتوحة بلا قواعد", "API تلغي الحاجة إلى المصدر", "البيانات المفتوحة قوية لكنها تخضع لقواعد: اختر مزوّداً موثوقاً، واجلبها بالمتصفح أو API، واتبع الشروط وأشر إلى المصدر", "Kaggle هو المصدر الوحيد الموثوق"], 2,
+                ["عكس الدرس.", "خطأ.", "نص الفكرة الرئيسة.", "لا يوجد مصدر وحيد."]]
+        ];
+        const quizBank = quizRaw.map(([type, q, choices, correctIndex, why]) => ({ type, q, choices, correctIndex, hint: why[correctIndex] }));
+        const QUIZ_WHY = quizRaw.map(r => r[4]);
+        // ===== Instant answer feedback (replaces per-question hints) =====
+        quizBank.forEach((it, i) => { it.why = (typeof QUIZ_WHY !== 'undefined' && QUIZ_WHY[i]) ? QUIZ_WHY[i] : []; });
+        const FB_TXT = { letters: ['أ','ب','ج','د'], align: 'text-right', iconGap: 'ml-1', tagCorrect: 'الإجابة الصحيحة', tagYours: 'إجابتك',
+            correct: 'إجابة صحيحة! أحسنت.', wrong: 'إجابة خاطئة، والإجابة الصحيحة موضّحة باللون الأخضر.',
+            whyRight: (l) => `لماذا (${l}) هي الإجابة الصحيحة؟`, whyWrong: (l) => `لماذا إجابتك (${l}) خاطئة؟`,
+            scoreSoFar: (c, n) => `نتيجتك حتى الآن: ${c} / ${n}`, locked: 'تم تثبيت الإجابة' };
+        function fbEsc(s) { return String(s); }
+        function quizScoreSoFar() {
+            let answered = 0, correct = 0;
+            quizBank.forEach((it, i) => { if (selectedOptions[i] !== null) { answered++; if (selectedOptions[i] === it.correctIndex) correct++; } });
+            return { answered, correct };
+        }
+        function buildChoicesHtml(qData, qIdx) {
+            const picked = selectedOptions[qIdx];
+            const locked = picked !== null;
+            let html = '';
+            qData.choices.forEach((cText, i) => {
+                const isCorrect = i === qData.correctIndex;
+                const isPicked = picked === i;
+                let box = 'border-beschool-border hover:bg-slate-50 font-medium cursor-pointer';
+                let circle = 'bg-white text-beschool-slate border-slate-300';
+                let mark = FB_TXT.letters[i];
+                let tag = '';
+                if (locked) {
+                    if (isCorrect) {
+                        box = 'border-emerald-500 bg-emerald-50 font-black ring-1 ring-emerald-500 cursor-default';
+                        circle = 'bg-emerald-600 text-white border-emerald-600';
+                        mark = '<i class="fa-solid fa-check"></i>';
+                        tag = `<span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white">${FB_TXT.tagCorrect}</span>`;
+                    } else if (isPicked) {
+                        box = 'border-rose-500 bg-rose-50 font-black ring-1 ring-rose-500 cursor-default';
+                        circle = 'bg-rose-600 text-white border-rose-600';
+                        mark = '<i class="fa-solid fa-xmark"></i>';
+                        tag = `<span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white">${FB_TXT.tagYours}</span>`;
+                    } else {
+                        box = 'border-beschool-border bg-white opacity-60 font-medium cursor-default';
+                    }
+                }
+                html += `
+                    <div ${locked ? '' : `onclick="pickQuizAnswer(${i})"`} class="p-3 sm:p-3.5 rounded-xl border ${box} transition flex items-center gap-3 ${FB_TXT.align}">
+                        <div class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ${circle} shrink-0">${mark}</div>
+                        <span class="flex-1 text-xs sm:text-sm text-beschool-navy leading-relaxed">${cText}</span>
+                        ${tag}
+                    </div>`;
+            });
+            return html;
+        }
+        function whyRight(qData) { return (qData.why && qData.why[qData.correctIndex]) || qData.hint; }
+        function whyWrong(qData, i) { return (qData.why && qData.why[i]) || ''; }
+        function buildFeedbackHtml(qData, qIdx) {
+            const picked = selectedOptions[qIdx];
+            if (picked === null) return '';
+            const ok = picked === qData.correctIndex;
+            const s = quizScoreSoFar();
+            const L = FB_TXT.letters;
+            const wrongWhy = ok ? '' : whyWrong(qData, picked);
+            return `
+                <div id="quizFeedback" class="fb-pop p-3.5 sm:p-4 rounded-xl border-2 ${ok ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/70'} space-y-2.5 ${FB_TXT.align}">
+                    <div class="flex items-center gap-2 font-black text-sm sm:text-base ${ok ? 'text-emerald-800' : 'text-rose-800'}">
+                        <i class="fa-solid ${ok ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-lg"></i>
+                        <span>${ok ? FB_TXT.correct : FB_TXT.wrong}</span>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-white border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="block text-emerald-800 mb-0.5"><i class="fa-solid fa-check ${FB_TXT.iconGap}"></i>${FB_TXT.whyRight(L[qData.correctIndex])}</strong>
+                        ${whyRight(qData)}
+                    </div>
+                    ${!ok ? `<div class="p-2.5 rounded-lg bg-white border border-rose-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="block text-rose-800 mb-0.5"><i class="fa-solid fa-xmark ${FB_TXT.iconGap}"></i>${FB_TXT.whyWrong(L[picked])}</strong>
+                        ${wrongWhy}
+                    </div>` : ''}
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 pt-0.5">
+                        <span><i class="fa-solid fa-star text-amber-500 ${FB_TXT.iconGap}"></i>${FB_TXT.scoreSoFar(s.correct, s.answered)}</span>
+                        <span><i class="fa-solid fa-lock ${FB_TXT.iconGap}"></i>${FB_TXT.locked}</span>
+                    </div>
+                </div>`;
+        }
+        function pickQuizAnswer(choiceIdx) {
+            if (selectedOptions[curQIdx] !== null) return;
+            selectedOptions[curQIdx] = choiceIdx;
+            renderQuestion();
+            const fb = document.getElementById('quizFeedback');
+            if (fb) {
+                const r = fb.getBoundingClientRect();
+                if (r.bottom > window.innerHeight) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+        function navStateClass(idx) {
+            const a = selectedOptions[idx];
+            if (a === null) return null;
+            return a === quizBank[idx].correctIndex
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-black'
+                : 'bg-rose-50 text-rose-700 border-rose-300 font-black';
+        }
+        function reviewExplainHtml(qItem, idx) {
+            const a = selectedOptions[idx];
+            let h = `<span class="block">${whyRight(qItem)}</span>`;
+            if (a !== null && a !== qItem.correctIndex && whyWrong(qItem, a)) {
+                h += `<span class="block mt-1.5 text-rose-700"><strong>${FB_TXT.whyWrong(FB_TXT.letters[a])}</strong> ${whyWrong(qItem, a)}</span>`;
+            }
+            return h;
+        }
+        document.head.insertAdjacentHTML('beforeend', '<style>@keyframes fbPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.fb-pop{animation:fbPop .25s ease-out}</style>');
+        // ===== end instant feedback =====
+
+        let curQIdx = 0;
+        let selectedOptions = new Array(quizBank.length).fill(null);
+
+        function renderQuickNav() {
+            const container = document.getElementById('quickNavGrid');
+            if (!container) return;
+
+            let gridHtml = '';
+            let answeredCount = 0;
+
+            quizBank.forEach((_, idx) => {
+                const isCurrent = curQIdx === idx;
+                const isAnswered = selectedOptions[idx] !== null;
+                if (isAnswered) answeredCount++;
+
+                let stateClass = 'bg-white text-beschool-slate border-slate-200 hover:border-beschool-orange';
+                if (isAnswered) {
+                    stateClass = navStateClass(idx);
+                }
+                if (isCurrent) {
+                    stateClass = 'bg-beschool-orange text-white border-beschool-orange ring-2 ring-orange-200 font-black';
+                }
+
+                gridHtml += `
+                    <button onclick="jumpToQuestion(${idx})" class="h-7 rounded-lg border text-[11px] flex items-center justify-center transition ${stateClass}">
+                        ${idx + 1}
+                    </button>
+                `;
+            });
+
+            container.innerHTML = gridHtml;
+            const badge = document.getElementById('quizAnsweredBadge');
+            if (badge) {
+                badge.innerText = `تمت الإجابة: ${answeredCount} / ${quizBank.length}`;
+            }
+        }
+
+        function jumpToQuestion(targetIndex) {
+            curQIdx = targetIndex;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qData = quizBank[curQIdx];
+            document.getElementById('activeQIndex').innerText = curQIdx + 1;
+            document.getElementById('totalQCount').innerText = quizBank.length;
+
+            renderQuickNav();
+
+            let typeBadgeColor = 'bg-orange-100 text-beschool-orange border-orange-200';
+            if (qData.type.includes('بما تفسر')) typeBadgeColor = 'bg-blue-100 text-blue-700 border-blue-200';
+            if (qData.type.includes('فكر كمهندس')) typeBadgeColor = 'bg-purple-100 text-purple-700 border-purple-200';
+            if (qData.type.includes('أسئلة التقييمات')) typeBadgeColor = 'bg-emerald-100 text-emerald-700 border-emerald-200';
+            if (qData.type.includes('الكتاب المدرسي')) typeBadgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
+
+            const choicesHtml = buildChoicesHtml(qData, curQIdx);
+
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-md border ${typeBadgeColor}">
+                            <i class="fa-solid fa-tag ml-1"></i> نوع السؤال: ${qData.type}
+                        </span>
+                    </div>
+
+                    <h4 class="text-sm sm:text-base font-black text-beschool-navy leading-relaxed pt-1 text-right">
+                        ${curQIdx + 1}. ${qData.q}
+                    </h4>
+                    
+                    <div class="space-y-2 pt-1">${choicesHtml}</div>
+                    ${buildFeedbackHtml(qData, curQIdx)}
+                    
+                    <div id="quizAlert" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-right">
+                        <i class="fa-solid fa-circle-exclamation ml-1"></i> يُرجى اختيار إجابة للمتابعة!
+                    </div>
+                </div>
+            `;
+
+            const prevBtn = document.getElementById('btnPrevQ');
+            if (curQIdx > 0) prevBtn.classList.remove('hidden');
+            else prevBtn.classList.add('hidden');
+
+            const nextBtn = document.getElementById('btnNextQ');
+            if (curQIdx === quizBank.length - 1) {
+                nextBtn.innerHTML = `<span>إنهاء وحساب النتيجة</span> <i class="fa-solid fa-check-double mr-1"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>السؤال التالي</span> <i class="fa-solid fa-arrow-left mr-1"></i>`;
+            }
+        }
+
+        /* hints removed: instant feedback now shown after each answer */
+
+        function nextQuestion() {
+            if (selectedOptions[curQIdx] === null) {
+                const alrt = document.getElementById('quizAlert');
+                if (alrt) alrt.classList.remove('hidden');
+                return;
+            }
+            if (curQIdx < quizBank.length - 1) {
+                curQIdx++;
+                renderQuestion();
+            } else {
+                finalizeQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (curQIdx > 0) {
+                curQIdx--;
+                renderQuestion();
+            }
+        }
+
+        function finalizeQuiz() {
+            let score = 0;
+            quizBank.forEach((item, idx) => {
+                if (selectedOptions[idx] === item.correctIndex) {
+                    score++;
+                }
+            });
+
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('btnPrevQ').classList.add('hidden');
+            document.getElementById('btnNextQ').classList.add('hidden');
+
+            const scoreBox = document.getElementById('quizScoreboard');
+            scoreBox.classList.remove('hidden');
+
+            const percent = Math.round((score / quizBank.length) * 100);
+            document.getElementById('quizScoreText').innerHTML = `
+                حصلت على <span class="text-beschool-orange text-lg font-black">${score} من أصل ${quizBank.length}</span> بنسبة <span class="text-emerald-600 text-lg font-black">${percent}%</span>.
+            `;
+
+            const statsElem = document.getElementById('quizStatsDetails');
+            if (statsElem) {
+                statsElem.innerText = `الإجابات الصحيحة: ${score} | غير الصحيحة أو المتروكة: ${quizBank.length - score}`;
+            }
+
+            applyTargetedFeedback(percent);
+            renderDetailedReview();
+
+            window.scrollTo({ top: 300, behavior: 'smooth' });
+        }
+
+        function applyTargetedFeedback(percent) {
+            const card = document.getElementById('motivationCard');
+            const iconContainer = document.getElementById('scoreIconContainer');
+            if (!card) return;
+
+            const name = currentStudentName || "عزيزي الطالب";
+
+            if (percent >= 95) {
+                iconContainer.className = "w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-emerald-800 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                        <span>التقدير: ممتاز (فوق 95%)</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-emerald-950 leading-relaxed font-bold">
+                        أحسنت يا ${name}، مجهود ممتاز وتركيز واضح في حل الأسئلة غير المباشرة وفهم عميق للبيانات المفتوحة ومصادرها، وتسلسل الطلب والاستجابة في API، وشروط الاستخدام والإشارة إلى المصدر. حافظ على هذا المستوى الرائع دائماً.
+                    </p>
+                `;
+            } else if (percent >= 90) {
+                iconContainer.className = "w-16 h-16 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-medal"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-blue-50 border-2 border-blue-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-blue-800 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-award text-blue-600 text-lg"></i>
+                        <span>التقدير: جيد جداً (من 90% إلى 94%)</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-blue-950 leading-relaxed font-bold">
+                        أداء طيب يا ${name}، إجاباتك تدل على استيعابك للمفاهيم الأساسية للبيانات المفتوحة وواجهات برمجة التطبيقات. راجع النقاط البسيطة التي أخطأت فيها في القائمة بالأسفل لتصل للدرجة الكاملة.
+                    </p>
+                `;
+            } else {
+                iconContainer.className = "w-16 h-16 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-book-open-reader"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-amber-900 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 text-lg"></i>
+                        <span>النتيجة: أقل من 90% — تحتاج إلى مزيد من المذاكرة</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-amber-950 leading-relaxed font-bold">
+                        يا ${name}، كانت الأسئلة تحتاج إلى تركيز وفهم دقيق، وتوضح النتيجة أنك تحتاج إلى مراجعة الشرح بتركيز أكبر وفهم الفرق بين البيانات المجانية والمفتوحة، والمزوّدين الثلاثة، ودور العميل والخادم ونقطة النهاية وJSON، وأهمية شروط الاستخدام والإشارة إلى المصدر. راجع مراجعة الأسئلة بالأسفل وأعد الاختبار لتثبيت المعلومة.
+                    </p>
+                `;
+            }
+        }
+
+        function renderDetailedReview() {
+            const container = document.getElementById('quizReviewList');
+            if (!container) return;
+
+            let reviewHtml = '';
+
+            quizBank.forEach((qItem, idx) => {
+                const userChoiceIdx = selectedOptions[idx];
+                const isCorrect = userChoiceIdx === qItem.correctIndex;
+                const wasAnswered = userChoiceIdx !== null;
+
+                const statusBadge = isCorrect
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> إجابة صحيحة</span>'
+                    : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-circle-xmark text-rose-600"></i> إجابة خاطئة</span>';
+
+                const borderCardClass = isCorrect
+                    ? 'border-emerald-200 bg-white'
+                    : 'border-rose-200 bg-rose-50/20';
+
+                const userChoiceText = wasAnswered
+                    ? qItem.choices[userChoiceIdx]
+                    : 'لم تجب على هذا السؤال';
+
+                const correctAnswerText = qItem.choices[qItem.correctIndex];
+
+                reviewHtml += `
+                    <div class="p-4 rounded-xl border ${borderCardClass} text-xs sm:text-sm space-y-2.5 text-right transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <span class="font-black text-beschool-navy">السؤال ${idx + 1}: ${qItem.type}</span>
+                            ${statusBadge}
+                        </div>
+                        
+                        <p class="font-bold text-beschool-slate leading-relaxed">
+                            ${qItem.q}
+                        </p>
+
+                        <div class="space-y-1.5 pt-1">
+                            <div class="p-2.5 rounded-lg ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                                <strong>إجابتك:</strong> ${userChoiceText}
+                            </div>
+                            
+                            ${!isCorrect ? `
+                                <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">
+                                    <strong>الإجابة الصحيحة المعتمدة:</strong> ${correctAnswerText}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[11px] leading-relaxed">
+                            <strong class="text-beschool-navy block mb-0.5"><i class="fa-regular fa-lightbulb text-amber-500 ml-1"></i> التوضيح العلمي:</strong>
+                            ${reviewExplainHtml(qItem, idx)}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = reviewHtml;
+        }
+
+        function resetQuizEngine() {
+            curQIdx = 0;
+            selectedOptions = new Array(quizBank.length).fill(null);
+            document.getElementById('quizScoreboard').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.getElementById('btnNextQ').classList.remove('hidden');
+            renderQuestion();
+            window.scrollTo({ top: 350, behavior: 'smooth' });
+        }
+
+
+        window.onload = function () {
+            try { detectEgyptianVoiceL53(); } catch (e) { }
+            try { renderChk(); } catch (e) { }
+            try { renderProv(); } catch (e) { }
+            try { apiReset(); } catch (e) { }
+            try { renderCite(); } catch (e) { }
+            try { renderFlashcards(); } catch (e) { }
+            try { renderTF(); } catch (e) { }
+            try { renderMatch(); } catch (e) { }
+            try { renderFill(); } catch (e) { }
+            try { renderEssays(); } catch (e) { }
+            try { renderQuestion(); } catch (e) { }
+        };
+    </script>
+</body>
+</html>
